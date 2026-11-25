@@ -313,10 +313,45 @@ advance a goal because these rules contain no timer or duration counter.
 This is a projection from host-trusted outcomes, not authentication of their
 history. The host must apply it to its current progress within its existing
 conditional/idempotent transaction boundary, never to client-submitted progress
-or a restored local copy. Separate bank-shot and consecutive-clear goals need
-additional rule/sequence evidence; they remain required follow-up work. Account
+or a restored local copy. Bank-shot goals still need additional rule evidence;
+the consecutive-clear projection is defined below. Account
 achievement delivery, playable host integration and human/device qualification
 remain pending, with public entries and rollout flags unchanged.
+
+### Private clean-streak projection, 25 November
+
+Add a separate bounded game-owned projection for five consecutive, distinct
+authored challenges completed without a drain, in one profile and player-count
+partition. A repeated challenge or changed partition starts a new streak of one;
+a drained clear, loss or abandoned attempt resets the active streak. Keep the
+best count capped at five, so later failure cannot erase an earned objective.
+The future host supplies monotonically contiguous attempt ordinals from its
+current account state and applies every ended or abandoned attempt atomically.
+This module provides no counter service, account store, clock or authority.
+
+Store only the five most recent challenge IDs, best count and last bounded
+receipt. Bind each receipt to the existing strict challenge/rule parser, profile,
+roster count, terminal or explicitly abandoned phase, tick and drain count.
+Require contiguous ordinals; an exact last receipt is idempotent after JSON
+restore, while old, skipped or conflicting receipts fail. Shape validation is
+not evidence of play history; clients cannot supply authoritative progress.
+The stable `clean-streak` objective unlocks only when the best count first reaches
+five. Idle/ready states cannot count as completed stages.
+
+Tests precede implementation: empty/partial/complete progress, distinct-stage
+and partition rules, drain/loss/abandon reset, capped monotonic best, exact repeat
+and restore, old/gapped/conflicting receipt rejection, malformed bounded state,
+detached parsing, actual rule completion and private public-bundle exclusion.
+Keep all existing completion witnesses. Bank-shot evidence, runtime/host/account
+integration and human/device/rights qualification remain separate requirements.
+
+The implementation passes 1,044 Vitest tests plus 24 privacy checks, full coverage,
+types, lint, builds and the unchanged 153-path package policy. The new streak
+module has 26/26 lines, 5/5 functions and 54/54 branches covered. Requirement
+tests first failed on the absent module; additional restored-key-order and
+impossible receipt tests failed before their fixes. Existing rule/content/input
+witnesses remain unchanged. These checks do not qualify host integration or
+human play duration.
 
 ### Private endless room grammar, 24 November
 

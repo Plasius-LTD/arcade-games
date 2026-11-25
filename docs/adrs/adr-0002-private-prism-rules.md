@@ -110,5 +110,15 @@ applied to current progress. No elapsed time, database, ledger or shared
 achievement framework is added. The existing player-system achievement read
 model can display curated results later; it does not own these game rules.
 Shape-valid input remains untrusted unless the host authenticates its origin and
-commits against current account state. Public inclusion, bank/streak objectives
+commits against current account state. Public inclusion, bank-shot objectives
 and human/device qualification remain pending.
+
+The separate clean-streak projection follows the same boundary: five distinct
+no-drain authored clears in one profile/player-count partition, with bounded
+recent history and monotonic best. The host supplies contiguous attempt ordinals
+and atomically applies all ended or abandoned attempts to current account state.
+Exact last receipts are idempotent even when JSON property order changes; old,
+gapped and conflicting receipts fail. A reset cannot revoke an earned best.
+The projection adds no ledger, sequence allocator, storage or simulation clock,
+and cannot authenticate a client-supplied history. Actual rule validation and
+public-bundle exclusion are tested; playable host integration remains required.

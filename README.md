@@ -68,8 +68,17 @@ clears and all challenge/profile pairs. Strict canonical facts are bounded to
 180 records; repeated or worse outcomes cannot repeat an unlock or reduce earned
 progress. The module has no storage or timer. The future host must authenticate
 outcomes and apply the projection to current account state transactionally.
-Bank-shot and consecutive-clear goals, account award integration and human
+Bank-shot goals, account award integration and human
 qualification remain pending. Public entries exclude this private module.
+
+The private `src/games/prism/streak.ts` adds a five-distinct-challenge clean-clear
+objective. Repeated challenges or changed profile/player count restart the active
+streak; drained clears, losses and abandoned attempts reset it. Earned best stays
+bounded and monotonic. Host-issued contiguous attempt ordinals bind strict rule
+outcomes, with exact-repeat/restore idempotency and rejected old, skipped or
+conflicting receipts. It adds no clock or account store. The future host must
+apply every ended/abandoned attempt to authoritative current progress atomically.
+This implementation also remains excluded from public entries and qualification.
 
 ## Catalogue and entry loading
 
