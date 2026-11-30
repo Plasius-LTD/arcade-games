@@ -173,6 +173,21 @@ and isolated dual-module consumers are required. Publish only through protected
 main `.github/workflows/cd.yml` and GitHub `production`, after the reviewed
 first-registration route and operator authorization. Never publish locally.
 
+CI executes the full Vitest inventory in four native instrumented shards on the
+existing quarantined runners, with at most two shard jobs scheduled concurrently.
+The required `build-test` job accepts all four successful same-source, same-run,
+same-attempt reports, verifies their SHA-256 receipts, and uses Vitest's native
+merge. It compares every passed case with fresh discovery, preserving repeated
+parameterized titles, then runs the privacy and first-publication suites and
+appends their coverage. Missing, duplicate, stale, failed or skipped evidence
+fails the required gate. Whole-package coverage retains all four 80% thresholds;
+only partial shard reports defer those whole-package thresholds. Existing test
+bounds and each job's 30-minute limit remain unchanged. `npm run test:coverage`
+still runs the full suite locally. See
+[ADR 0006](docs/adrs/adr-0006-bounded-complete-ci-coverage.md) for the artifact and
+retry contract; rerun all jobs together because evidence from different attempts
+cannot be combined.
+
 Commands: `npm ci`, `npm run typecheck`, `npm run lint`, `npm run test:coverage`,
 `npm run build`, `npm run pack:check`, `npm run audit:npm`. The independent-entry
 build is sequential to bound build resources and emit self-contained declarations.

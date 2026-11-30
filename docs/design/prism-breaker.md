@@ -247,6 +247,32 @@ coverage command, instrumentation, job/per-case limits and all thresholds; no
 workflow or production rule change is needed. Verify the complete local suite
 and exact-source CI before accepting this scheduling change.
 
+The frozen candidate subsequently passed source CI in 1,702 seconds, but the
+identical merged main completed all tests/coverage and hit the 30-minute job
+budget during cleanup. This supersedes the assumption above that file scheduling
+alone leaves enough CI headroom. A local CPU profile attributes most witness cost
+to required Schema/physics validation, so do not weaken or bypass those checks.
+
+Run the complete discovered Vitest inventory in four native shards, each within
+the existing 30-minute job limit and on the existing quarantined runner group.
+Use Vitest blob reports to retain instrumented coverage and merge through its
+native reporter. Partial shard reports are not coverage gates: only the required
+`build-test` job may accept the complete merge using the unchanged ordinary
+configuration and all four 80% thresholds. Require all shard jobs to succeed;
+missing, extra, duplicate, malformed, stale-source/run/attempt or digest-mismatched
+reports must fail closed. Compare the merged passed-case inventory with fresh
+full discovery, rejecting skipped/failed/missing/duplicate/extra cases. Retain the
+separate 24 privacy and 52 registration tests and append their coverage as today.
+
+Tests precede the evidence verifier and workflow changes. Exercise negative
+artifact/case fixtures and a complete local four-shard merge, preserving every
+stored trajectory digest and the 120-second/36,000-tick case limits. Keep the
+same three required check names, strict/admin-enforced source protections,
+trusted-head admission, public artifact gate, approved CD and secret permissions.
+No new paid runner capacity or publication path is introduced. Source and main
+CI must succeed before calling this scheduling increment complete. Native
+sharding/coverage merge follows [Vitest's documented interface](https://v4.vitest.dev/guide/features.html#sharding).
+
 These are distinct authoring requirements. Each needs actual versioned geometry,
 objectives, validation and a unique content digest before it counts in the
 inventory. New colours, reordered IDs or a random seed do not create a distinct

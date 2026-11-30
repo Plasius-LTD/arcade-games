@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Execute all gameplay coverage in four bounded native CI shards, requiring a
+  same-source/run/attempt merge and exact passed-test inventory before the ordinary
+  coverage, privacy and first-publication gates. Preserve every completion witness,
+  timeout, coverage threshold and public package entry (#2).
+
 - Schedule all 180 campaign and 576 endless completion/restore witnesses across
   bounded test files, preserving every case, assertion, digest and coverage/timeout
   gate. Guard complete, unique partition membership (#2).
