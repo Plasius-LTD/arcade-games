@@ -110,8 +110,7 @@ applied to current progress. No elapsed time, database, ledger or shared
 achievement framework is added. The existing player-system achievement read
 model can display curated results later; it does not own these game rules.
 Shape-valid input remains untrusted unless the host authenticates its origin and
-commits against current account state. Public inclusion, bank-shot objectives
-and human/device qualification remain pending.
+commits against current account state. Public inclusion, account integration and human/device qualification remain pending.
 
 The separate clean-streak projection follows the same boundary: five distinct
 no-drain authored clears in one profile/player-count partition, with bounded
@@ -122,3 +121,18 @@ gapped and conflicting receipts fail. A reset cannot revoke an earned best.
 The projection adds no ledger, sequence allocator, storage or simulation clock,
 and cannot authenticate a client-supplied history. Actual rule validation and
 public-bundle exclusion are tested; playable host integration remains required.
+
+The bounded eventful rule advance shares the ordinary simulation. A game-owned
+bank trace consumes its ordered facts and binds stage/profile/roster/tick to the
+core checkpoint. Only a controlled paddle return, side-wall bank and first target
+damage earns credit; intervening contacts reset the shot. Private mastery format
+1.1.0 adds a required bank-clear fact. The future host must authenticate history
+and atomically persist trace, core state and current progress together.
+
+Sound/semantic projection also consumes those same bounded facts. Reuse the
+published game-audio-web 0.1.14 generated cue contract; do not add an audio engine.
+The pure projection emits one cue and at most six aggregate translation messages,
+without retaining object IDs, state or a queue. The host owns activation, mute,
+pause/disposal, remote `game.audio.foundation.enabled` evaluation and semantic
+presentation. Frequent contact messages are not live-region announcements.
+The audio dependency remains development-only until reviewed public integration.

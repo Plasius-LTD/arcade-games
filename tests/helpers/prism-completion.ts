@@ -14,7 +14,8 @@ function fold(value: number, limit: number) {
  * Exact-state bounce prediction is verification assistance, not a touch-player
  * model, production assist or human-duration measurement. No RNG or I/O is used.
  */
-export function completePrismChallenge(stage: PrismStage, profileId: PrismProfileId, slots: string[], restoreTick = -1): {
+export function completePrismChallenge(stage: PrismStage, profileId: PrismProfileId, slots: string[], restoreTick = -1,
+  observeStep?: (before: PrismState, commands: readonly PrismIntent[], after: PrismState) => void): {
   contentSha256: string; inputsSha256: string; finalSha256: string; ticks: number; final: PrismState;
 } {
   const profile = PRISM_PROFILES[profileId], rules = createPrismRules(stage, slots, profileId);
@@ -52,7 +53,9 @@ export function completePrismChallenge(stage: PrismStage, profileId: PrismProfil
     }));
     intentions.update(JSON.stringify(commands) + "\n");
     const paddleHits = state.paddleHits.reduce((sum, count) => sum + count, 0);
+    const before = state;
     state = rules.step(state, commands);
+    observeStep?.(before, commands, state);
     if (state.paddleHits.reduce((sum, count) => sum + count, 0) > paddleHits) targetIndex++;
   }
   return { contentSha256: digest(stage), inputsSha256: intentions.digest("hex"), finalSha256: digest(state), ticks: state.tick, final: state };

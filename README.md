@@ -62,14 +62,14 @@ restore; these are automated regression checks, not human depth or fairness
 evidence. Runtime seed checkpoints, mastery, host progression and qualification
 remain required before public game integration. Public entries exclude this code.
 
-The private `src/games/prism/mastery.ts` projects six challenge objectives from
+The private `src/games/prism/mastery.ts` projects seven challenge objectives from
 host-trusted completions: each profile's campaign, clean clears, shared co-op
-clears and all challenge/profile pairs. Strict canonical facts are bounded to
+clears, all challenge/profile pairs and five distinct controlled-bank clears.
+Private progress format 1.1.0 adds the required bank-clear fact. Strict canonical facts are bounded to
 180 records; repeated or worse outcomes cannot repeat an unlock or reduce earned
 progress. The module has no storage or timer. The future host must authenticate
 outcomes and apply the projection to current account state transactionally.
-Bank-shot goals, account award integration and human
-qualification remain pending. Public entries exclude this private module.
+Account award integration and human qualification remain pending. Public entries exclude this private module.
 
 The private `src/games/prism/streak.ts` adds a five-distinct-challenge clean-clear
 objective. Repeated challenges or changed profile/player count restart the active
@@ -79,6 +79,22 @@ outcomes, with exact-repeat/restore idempotency and rejected old, skipped or
 conflicting receipts. It adds no clock or account store. The future host must
 apply every ended/abandoned attempt to authoritative current progress atomically.
 This implementation also remains excluded from public entries and qualification.
+
+The existing rule advance also returns at most ten ordered collision/launch/loss
+facts through `stepWithEvents`; ordinary state and trajectories are unchanged.
+`src/games/prism/banks.ts` derives a bound bank trace: paddle-front return, X/Y
+wall reflection, then first target damage. Other contacts and transitions reset
+that shot. The future host must checkpoint and authenticate state and trace
+together; structural validation cannot prove a client history.
+
+`src/games/prism/feedback.ts` projects those facts to one prioritized cue ID from
+released `@plasius/game-audio-web@0.1.14` and at most six aggregated translation-key
+messages. Completion, life loss and relay openings can be announced politely;
+frequent contacts remain visual details. Every sound has a visual equivalent.
+The module creates no audio context, listener, clock or queue. Host translation,
+activation/mute/pause/disposal, remote flags and device/audio/a11y qualification
+remain required. The exact audio dependency is development-only while game
+implementation remains excluded from public entries.
 
 ## Catalogue and entry loading
 

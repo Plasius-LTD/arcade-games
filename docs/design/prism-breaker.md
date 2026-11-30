@@ -290,16 +290,17 @@ Prism terminal-state parser. Do not add storage, a ledger, clock, authentication
 an achievement framework or a dependency on an unpublished package.
 
 Keep at most one record for each of 30 challenge IDs, three profiles and solo or
-co-op (180 records). Each record contains only the bound identity, no-drain flag
-and two-player contribution flag. Canonical records are detached, strictly
+co-op (180 records). Each record contains only the bound identity, no-drain flag,
+two-player contribution flag and controlled-bank clear flag. Canonical records are detached, strictly
 validated and sorted. Repeated completion merges these flags monotonically;
 duplicate terminal projection or JSON restore produces no new unlock. A worse
 attempt cannot erase a better result. Unknown/tutorial/endless stages, malformed
 records and non-complete rule states cannot grant challenge mastery.
 
-Define six goals: all 30 challenges in each of the three profiles; all 30 without
+Define seven goals: all 30 challenges in each of the three profiles; all 30 without
 a drain in any profile; all 30 in co-op with both paddles contributing; and all
-90 challenge/profile pairs. Solo/co-op records for the same challenge/profile
+90 challenge/profile pairs; plus five distinct challenges cleared with at least
+one controlled bank hit. Solo/co-op records for the same challenge/profile
 count once for profile goals. Goals carry stable instruction keys, finite current
 and target counts, and return fresh data for the future host presentation.
 
@@ -313,8 +314,8 @@ advance a goal because these rules contain no timer or duration counter.
 This is a projection from host-trusted outcomes, not authentication of their
 history. The host must apply it to its current progress within its existing
 conditional/idempotent transaction boundary, never to client-submitted progress
-or a restored local copy. Bank-shot goals still need additional rule evidence;
-the consecutive-clear projection is defined below. Account
+or a restored local copy. Controlled banks use the event-derived trace specified
+below; the consecutive-clear projection is defined below. Account
 achievement delivery, playable host integration and human/device qualification
 remain pending, with public entries and rollout flags unchanged.
 
@@ -417,6 +418,82 @@ decisions. No estimated duration or automated soak proves ten hours. Retain
 independent depth/variety review before the title's qualification can pass.
 
 ## State, authority and presentation
+
+### Bounded rule events for feedback and banks, 25 November
+
+Expose an additional private `stepWithEvents` result from the existing single
+rule advance. Preserve ordinary `step`, every state byte, trajectory, score and
+completion digest. The opt-in result owns a fresh event array: launch, actual
+paddle return/side contact, reflected wall axis or barrier, damaged target with
+remaining health and newly opened relays, drain with remaining lives, and stage
+completion. Emit in collision order, at most eight contact events plus launch
+and completion; already-damaged targets cannot emit another damage event in the
+same tick. Terminal repeats emit nothing. No callback, clock, queue, I/O or
+second simulation is introduced; event arrays cannot mutate authored geometry.
+
+Tests precede source: normal/eventful state equality, bounded event ordering,
+five walls and separating contacts, paddle-face/side and co-op identity,
+armour/relay/double-contact behavior, barrier/gate contacts, drain/loss, terminal
+idempotency, detached event payloads and actual initial-state completion with
+exact JSON restore. Maintain all existing witness digests and bundle exclusion.
+
+These events will feed game-owned bank-shot facts and semantic feedback through
+the future released-runtime adapter. Reuse verified public game-audio-web 0.1.14
+for the original bounded oscillator cues; the game must not create another audio
+engine. Its CD 44991118028, immutable commit
+`6fcb55de0b33a673ca9bd7717cedc5f60d00c4a7`, tarball integrity, 20-file inventory
+and protected-main provenance were checked. The host owns remote audio flags,
+trusted activation, mute, pause/disposal and translated visual equivalents.
+Neither this event increment nor available audio infrastructure establishes
+rights approval, host/device qualification or public game admission.
+
+### Controlled bank trace and mastery
+
+Build a bounded trace from those ordered real rule events, without changing the
+core state format or simulating a second trajectory. Only a front paddle return
+arms a shot. A subsequent X/Y side-wall reflection banks it; the first damaged
+target then earns one bank hit. A target, barrier, rear wall, paddle-side contact,
+drain, launch or completion ends that shot. Repeated wall contacts cannot earn
+extra credit. Preserve the trace with the core state in future runtime
+checkpoints; bind stage, profile, ordered roster and tick and strictly reject
+inconsistent counters/flags. Hits cannot exceed target hits or paddle returns.
+Ready/terminal traces cannot remain armed. Shape validation remains separate
+from host authority over the actual played history.
+
+Feed a validated terminal trace into challenge mastery, requiring at least one
+bank hit before setting its monotonic bank-clear fact. Five distinct challenge
+IDs unlock `bank-circuit`; other profiles/modes or duplicate/restore projection
+cannot inflate that count. This private unreleased mastery record becomes
+version 1.1.0 to make its new required boolean explicit; reject old private 1.0.0
+records rather than silently inventing historical bank credit. No public save
+format has been released or consumed. The six earlier objective definitions stay
+unchanged, and the separate clean streak remains unchanged.
+
+Requirements before source: actual paddle/side-wall/target order, resets on each
+intervening contact, capped counters, strict binding/malformed rejection,
+detached data, terminal/restore idempotency, ordinary-core state parity, genuine
+controlled full-stage completion and monotonic distinct challenge mastery.
+Keep every previous physics/input/completion witness and public exclusion.
+
+### Sound and semantic feedback projection
+
+Map only the internally generated bounded rule events to one highest-priority
+Plasius generated cue and at most six aggregated visual messages per tick.
+Completion outranks life loss, then target damage, then bounce/launch; never play
+every collision as a separate voice. Count target damage/clears, newly opened
+relays, paddle returns and other bounces without exposing object IDs as prose.
+Every audible cue has a translation-key visual equivalent. Mark only completion,
+life loss and relay opening as polite announcements; frequent contacts remain
+visual details to avoid flooding screen readers. The host owns translation,
+announcement presentation, activation/mute/pause/disposal and remote audio flags.
+This pure projection creates no audio context, timer, listener or network call.
+
+Use the released game-audio-web 0.1.14 cue-ID type as a private development
+dependency. Tests precede source: real event mapping, deterministic priority and
+aggregation, terminal silence, detached messages, bounded input/output, no rule
+mutation, no object-ID prose, and valid cue IDs against the released package.
+Retain source/package exclusion and complete dependency-removal checks. Actual
+host playback, translations and device/audio/a11y qualification remain required.
 
 ### Private scene projection, 22 November
 

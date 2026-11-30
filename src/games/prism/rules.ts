@@ -22,6 +22,14 @@ export const PRISM_PROFILES = Object.freeze({
 /** Game-specific intention; the runtime adapter owns generic input validation/ordering. */
 export interface PrismIntent { slot: string; x: number; y: number; launch: boolean }
 export interface PrismPaddle { slot: string; x: number; y: number; pressed: boolean; armed: boolean }
+/** Ordered private facts for game feedback/mastery, bounded by collision work. */
+export type PrismRuleEvent =
+  | { kind: "launch" | "complete" }
+  | { kind: "wall"; axis: 0 | 1 | 2 }
+  | { kind: "paddle-return" | "paddle-side"; slot: string }
+  | { kind: "barrier"; barrierId: string }
+  | { kind: "target"; targetId: string; remainingHealth: number; opened: string[] }
+  | { kind: "drain"; lives: number };
 export interface PrismState {
   type: "prismState"; version: "1.0.0"; stageId: string; profile: PrismProfileId;
   phase: "ready" | "playing" | "stage-complete" | "lost"; tick: number;
@@ -122,7 +130,7 @@ const still: PrismVector = [0, 0, 0];
 const wallSurfaces: Surface[] = [0, 1, 2].flatMap(axis => [-1, 1].map(side => {
   const min: PrismVector = [-8, -6, -14], max: PrismVector = [8, 6, 15];
   if (side < 0) max[axis] = ARENA_MIN[axis]!; else min[axis] = ARENA_MAX[axis]!;
-  return { id: `wall-${axis}-${side}`, kind: axis === 2 && side < 0 ? "drain" as const : "wall" as const, bounds: { min, max }, velocity: still, index: -1 };
+  return { id: `wall-${axis}-${side}`, kind: axis === 2 && side < 0 ? "drain" as const : "wall" as const, bounds: { min, max }, velocity: still, index: axis };
 }));
 
 /** Internal single-stage rules. No public bundle, clock, browser, storage, I/O or authority. */
@@ -191,7 +199,7 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
     return results.sort(compareId);
   }
 
-  function step(raw: Readonly<PrismState>, commands: readonly PrismIntent[]): PrismState {
+  function advance(raw: Readonly<PrismState>, commands: readonly PrismIntent[], events?: PrismRuleEvent[]): PrismState {
     const state = parseState(raw); validateIntents(commands);
     if (state.phase === "lost" || state.phase === "stage-complete") return state;
     if (state.tick === MAX_TICK) throw new RangeError("prism-tick-limit");
@@ -212,6 +220,7 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
       state.ball.position = attached(state.paddles[0]!);
       if (!launch) return state;
       state.phase = "playing"; state.ball.velocity = [0, 0, profile.speed];
+      events?.push({ kind: "launch" });
     }
     const force: PrismVector = [0, 0, 0];
     for (const field of stage.fields) if (state.ball.position.every((n, axis) => n >= field.bounds.min[axis]! && n <= field.bounds.max[axis]!)) {
@@ -239,6 +248,7 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
         state.drains++; state.lives--; state.combo = 0; state.phase = state.lives ? "ready" : "lost";
         state.ball = { position: attached(state.paddles[0]!), velocity: [0, 0, 0] };
         state.paddles.forEach(p => { p.armed = false; });
+        events?.push({ kind: "drain", lives: state.lives });
         break;
       }
       state.ball.position = add(state.ball.position, hit.normal, hit.penetration + SEPARATION);
@@ -246,7 +256,11 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
         const health = state.health[surface.index]!;
         health.remaining--; state.hits++; state.combo++; state.score += health.remaining === 0 ? 100 : 25;
         damaged.add(surface.index);
-        if (state.health.every(h => h.remaining === 0)) { state.phase = "stage-complete"; state.ball.velocity = [0, 0, 0]; break; }
+        events?.push({ kind: "target", targetId: health.id, remainingHealth: health.remaining,
+          opened: health.remaining === 0 ? [...stage.targets[surface.index]!.opens] : [] });
+        if (state.health.every(h => h.remaining === 0)) {
+          state.phase = "stage-complete"; state.ball.velocity = [0, 0, 0]; events?.push({ kind: "complete" }); break;
+        }
       }
       const relative = add(state.ball.velocity, surface.velocity, -1);
       if (surface.kind === "paddle" && relative[2] < 0 && hit.normal[2] > 0.5) {
@@ -255,12 +269,24 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
         const aim: PrismVector = [clamp((state.ball.position[0] - x) / profile.paddleX, -1, 1) * 0.85,
           clamp((state.ball.position[1] - y) / profile.paddleY, -1, 1) * 0.85, 1];
         state.ball.velocity = withSpeed(aim, profile.speed, 1); state.paddleHits[surface.index]!++;
+        events?.push({ kind: "paddle-return", slot: after.slot });
       } else if (dot(relative, hit.normal) < 0) {
         const reflected = add(add(relative, hit.normal, -2 * dot(relative, hit.normal)), surface.velocity);
         state.ball.velocity = withSpeed(reflected, profile.speed, reflected[2] < 0 ? -1 : 1);
+        if (surface.kind === "wall") events?.push({ kind: "wall", axis: surface.index as 0 | 1 | 2 });
+        else if (surface.kind === "barrier") events?.push({ kind: "barrier", barrierId: stage.barriers[surface.index]!.id });
+        else if (surface.kind === "paddle") events?.push({ kind: "paddle-side", slot: state.paddles[surface.index]!.slot });
       }
     }
     return parseState(state);
   }
-  return { initialState, parseState, step };
+  function step(raw: Readonly<PrismState>, commands: readonly PrismIntent[]): PrismState {
+    return advance(raw, commands);
+  }
+  /** At most ten detached events; ordinary state/physics is identical to step(). */
+  function stepWithEvents(raw: Readonly<PrismState>, commands: readonly PrismIntent[]): { state: PrismState; events: PrismRuleEvent[] } {
+    const events: PrismRuleEvent[] = [];
+    return { state: advance(raw, commands, events), events };
+  }
+  return { initialState, parseState, step, stepWithEvents };
 }

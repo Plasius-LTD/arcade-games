@@ -43,3 +43,35 @@ unselected titles remain unavailable. See
 [ADR 0003](../adrs/adr-0003-qualified-release-batches.md) for the owner's
 24 November 2026 sequencing change (site ADR 0198) and the host's exact
 selection/evidence duties.
+
+## Private Prism mastery and event feedback
+
+The bank objective key is `arcade.games.prism-breaker.mastery.bank-circuit`:
+clear five distinct authored challenges with a controlled paddle return, side-wall
+bank and target strike. `arcade.games.prism-breaker.mastery.clean-streak` means
+five consecutive distinct no-drain clears in one difficulty/player-count group.
+The host supplies translated descriptions and current/target counts.
+
+Feedback keys share `arcade.games.prism-breaker.feedback.`. Proposed English
+baselines below express intent; they are not deployed translations. The host
+renders all messages visually even when muted, and only the marked transitions
+may enter its polite live region. It must coalesce across render frames without
+replaying restored events. Never use game object or player-slot IDs as prose.
+
+| Suffix | Proposed text and values | Announcement |
+| --- | --- | --- |
+| `launched` | Ball launched. | Off |
+| `complete` | Challenge complete. | Polite |
+| `life-lost` | Life lost. {remaining} lives remaining. | Polite |
+| `run-ended` | Run ended. | Polite |
+| `targets-damaged` | {count} armoured targets damaged. | Off |
+| `targets-cleared` | {count} targets cleared. | Off |
+| `relays-opened` | {count} relay doors opened. | Polite |
+| `returns` | {count} paddle returns. | Off |
+| `contacts` | {count} chamber contacts. | Off |
+
+Use locale-aware plural forms. Priority is completion, life loss, target damage,
+then bounce/launch; one sound is sufficient for each rule tick, and every sound
+has visual feedback. Published generated cues are optional and activation-gated;
+sound must never be the sole instruction or status channel. Actual host playback,
+translations, screen-reader behavior and physical-device checks remain pending.

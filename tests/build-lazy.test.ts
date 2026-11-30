@@ -15,6 +15,11 @@ it("keeps each real built ESM/CJS game import external to the root payload", () 
       for (const id of GAME_IDS) expect(bundle).toContain(`import("./games/${id}.js")`);
       expect(bundle).not.toContain("function plannedManifest");
       expect(bundle).not.toContain("createPrismRules");
+      expect(bundle).not.toContain("stepWithEvents");
+      expect(bundle).not.toContain("projectPrismFeedback");
+      expect(bundle).not.toContain("game-audio-web");
+      expect(bundle).not.toContain("createPrismBankRules");
+      expect(bundle).not.toContain("prismBankTrace");
       expect(bundle).not.toContain("readPrismChallenge");
       expect(bundle).not.toContain("vaults-door");
       expect(bundle).not.toContain("gpu-physics");
@@ -40,6 +45,9 @@ it("keeps unqualified private game rules out of the actual Prism Breaker bundles
     for (const extension of ["js", "cjs", "d.ts", "d.cts"]) {
       const bundle = readFileSync(join(output, `games/prism-breaker.${extension}`), "utf8");
       expect(bundle).not.toContain("createPrismRules"); expect(bundle).not.toContain("gpu-physics");
+      expect(bundle).not.toContain("stepWithEvents");
+      expect(bundle).not.toContain("projectPrismFeedback");
+      expect(bundle).not.toContain("game-audio-web"); expect(bundle).not.toContain("createPrismBankRules"); expect(bundle).not.toContain("prismBankTrace");
       expect(bundle).not.toContain("readPrismChallenge"); expect(bundle).not.toContain("vaults-door");
       expect(bundle).not.toContain("createPrismPresentation"); expect(bundle).not.toContain("gpu-shared"); expect(bundle).not.toContain("gpu-renderer");
       expect(bundle).not.toContain("readPrismTutorial"); expect(bundle).not.toContain("launch-return");

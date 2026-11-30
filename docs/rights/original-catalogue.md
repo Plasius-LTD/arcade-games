@@ -22,8 +22,7 @@ open paddle frames, one/two-slot markings, relay diamond outlines, health marker
 and field frames/arrows directly in `src/games/prism/presentation.ts`. No imported
 artwork, classic silhouettes, textures or recordings are used. The published
 Plasius native renderer supplies lighting and GPU presentation. This records
-authorship of the candidate geometry only; it is not a rights approval. Original
-audio, public host presentation and the rights review remain pending before any
+authorship of the candidate geometry only; it is not a rights approval. Public host presentation and the rights review remain pending before any
 public content release.
 
 The six practice arrangements in `src/games/prism/tutorial.ts` were authored for
@@ -68,3 +67,11 @@ redistribution clearance; public entries still exclude the implementation.
 | `photon-trails` | Photon Trails | `rights-photon-trails` | Pending |
 | `orbital-pinball` | Orbital Pinball | `rights-orbital-pinball` | Pending |
 | `apex-circuit` | Apex Circuit | `rights-apex-circuit` | Pending |
+
+Private feedback maps game events to the original generated cue IDs supplied by
+published `@plasius/game-audio-web@0.1.14` (Apache-2.0). That package generates its
+own bounded oscillator envelopes; no classic recordings or sampled effects are
+imported here. This increment contains a type-only mapping and proposed original
+English semantic text, not a public audio host or an approved rights record.
+Retain upstream notices and review the eventual shipped content and title before
+public qualification. Package source/CD/provenance were verified before adoption.

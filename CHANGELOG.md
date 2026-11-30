@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Add bounded rule events, a controlled-bank trace and the seventh challenge
+  mastery objective in private progress format 1.1.0. Preserve ordinary rule
+  trajectories and require host-authenticated state/trace checkpoints (#2).
+- Project private rule feedback to released Plasius audio cue IDs and bounded
+  visual translation messages, with polite announcements reserved for important
+  transitions. Host playback, accessibility and rights qualification remain
+  required; no private game code becomes public (#2).
+
 - Add private five-challenge clean-streak mastery with distinct challenge and
   difficulty/roster partitions, reset on drains/loss/abandonment, bounded earned
   best and exact duplicate/restore handling. Host authority and public game
@@ -13,8 +21,7 @@
 
 - Add private challenge mastery projection for distinct profile, clean and shared
   co-op clears, with bounded canonical facts, monotonic merges and duplicate/restore
-  idempotency. Retain host authority, account transactions and pending bank-shot
-  objectives; the implementation remains excluded from public bundles (#2).
+  idempotency. Retain host authority and account transactions; the implementation remains excluded from public bundles (#2).
 
 - Add private Prism endless room grammar with four alternating mechanics,
   bounded tiers, strict restorable recipes, caller-owned randomness and bounded
