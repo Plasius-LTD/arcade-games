@@ -15,13 +15,18 @@
   best and exact duplicate/restore handling. Host authority and public game
   qualification remain required (#2).
 
+- Schedule all 180 campaign and 576 endless completion/restore witnesses across
+  bounded test files, preserving every case, assertion, digest and coverage/timeout
+  gate. Guard complete, unique partition membership (#2).
+
 - Replace external Picomatch implementations with verified public Plasius Glob
   1.0.2 and exact Minimatch 11.0.9. Enforce installed identity/integrity and scan
   all installed code without the earlier external-package exclusion (#33).
 
 - Add private challenge mastery projection for distinct profile, clean and shared
   co-op clears, with bounded canonical facts, monotonic merges and duplicate/restore
-  idempotency. Retain host authority and account transactions; the implementation remains excluded from public bundles (#2).
+  idempotency. Retain host authority and account transactions; the implementation
+  remains excluded from public bundles (#2).
 
 - Add private Prism endless room grammar with four alternating mechanics,
   bounded tiers, strict restorable recipes, caller-owned randomness and bounded
