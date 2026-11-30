@@ -57,7 +57,8 @@ const stageSchema = createSchema({
     periodTicks: integer(120, 7200), phaseTicks: integer(0, 7199) }).optional() })).max(12),
   fields: field.array(field.object({ id: slug(), bounds: bounds(), force: vector(-6, 6) })).max(4),
 }, "prismStage", exact);
-const stateSchema = createSchema({
+/** Private inline checkpoint shape; cross-field rules remain in parseState. */
+export const prismStateShape = {
   stageId: slug(), profile: field.string().enum(Object.keys(PRISM_PROFILES)), phase: field.string().enum(["ready", "playing", "stage-complete", "lost"]),
   tick: integer(0, MAX_TICK), paddles: field.array(field.object({ slot: field.string().pattern(/^[a-zA-Z0-9_-]{1,32}$/),
     x: number(-7, 7), y: number(-5, 5), pressed: field.boolean(), armed: field.boolean() })).min(1).max(2),
@@ -65,7 +66,8 @@ const stateSchema = createSchema({
   health: field.array(field.object({ id: slug(), remaining: integer(0, 2) })).min(1).max(96),
   score: integer(0, 12000), hits: integer(0, 192), combo: integer(0, 192), lives: integer(0, 5), drains: integer(0, 5),
   paddleHits: field.array(integer(0, MAX_TICK * CONTACT_LIMIT)).min(1).max(2), contacts: integer(0, CONTACT_LIMIT),
-}, "prismState", exact);
+};
+const stateSchema = createSchema(prismStateShape, "prismState", exact);
 
 const add = (a: readonly number[], b: readonly number[], scale = 1): PrismVector => [a[0]! + b[0]! * scale, a[1]! + b[1]! * scale, a[2]! + b[2]! * scale];
 const scale = (a: readonly number[], amount: number): PrismVector => [a[0]! * amount, a[1]! * amount, a[2]! * amount];

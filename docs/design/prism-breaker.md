@@ -108,6 +108,56 @@ boundary when adding exports. ADR 0001 governs this package separation.
 
 ## Spatial playfield and input
 
+### Private released-runtime session integration
+
+Runtime 0.1.0 and multiplayer 0.1.0 are now public through approved CD. Their
+registry signatures/attestations, exact main provenance, tarball integrity and
+all five dual-module entries were verified. Consume those exact public versions
+as development dependencies for private integration; do not consume the pending
+browser-control candidate or export an unqualified engine.
+
+Add game-owned `GameRules` for a complete tutorial, campaign or endless session.
+The released runtime alone owns fixed ticks, input ordering, seeded randomness,
+pause/resume and atomic checkpoints. Session state binds mode, starting challenge,
+profile and ordered one/two-slot roster. Embed strictly validated rule state,
+bank trace, bounded latest visual/audio feedback, button-edge latches and bounded
+series progress. Reuse the private state/trace field shapes with Schema rather
+than duplicating their definitions. These nested shapes still pass their existing
+cross-field parsers; validation does not authenticate client history.
+
+Campaign and tutorial start with their first selected authored board. Endless
+creates its first recipe only inside a runtime step, drawing exclusively from
+`context.random`; subsequent rooms retain the last four recipe keys. Checkpoints
+preserve recipe, history, bank trace and the runtime's random state together.
+Retry reconstructs the same room without another draw. Completion requires a
+fresh explicit Continue action; a held button cannot skip boards or launch the
+next ball. Only the first ordered slot controls Continue/Retry in co-op. Launch
+remains an ordinary per-slot action. Missing input is neutral.
+
+Use launch bit 1, Continue bit 2 and Retry bit 4 in the existing runtime intention
+envelope. A game-owned parser rejects unused axes/buttons before enqueue or
+authority admission. Do not add another input queue or clock. Completed/failed
+boards remain inspectable until an admitted transition; the final campaign or
+tutorial board ends the session. Endless remains bounded by the existing recipe
+round cap. Derive challenge/tutorial score from completed content, add an endless
+score only once per clear, and keep public rank eligibility in host policy.
+
+Define tests before source: real released-runtime stepping and completion parity;
+single/multiple frame grouping; strict nested state/options/input rejection;
+pause/dispose and missing-input behavior; current board, bank trace, pending
+commands and seeded endless selection restored atomically; explicit transition
+edges, co-op leader binding, retry without score/entropy duplication; all authored
+and tutorial sequence boundaries; finite endless progression and recent-history
+bounds; no replayed feedback on terminal ticks; detached projections and private
+bundle exclusion. Exercise the released multiplayer authority against the same
+runtime with authenticated fixture bindings, including denial of wrong slots and
+untrusted score data. No network/storage/authority implementation is duplicated.
+
+The site still owns translated controls, renderer/audio lifecycle, authenticated
+cloud saves/results, capabilities and rollout. Ordinary OIDC browser release,
+host infrastructure, rights and human/device/depth qualification remain required.
+This private session increment does not grant public admission.
+
 Use world coordinates X horizontal, Y vertical and Z into the chamber. Initial
 arena bounds are X ±7, Y ±5, Z -13 to +14. A paddle moves in X/Y at Z -10;
 targets and barriers occupy distinct X/Y/Z volumes ahead of it. A ball can hit

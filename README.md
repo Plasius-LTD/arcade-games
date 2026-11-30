@@ -40,8 +40,8 @@ workers schedule all 756 completion/restore cases independently. An inventory
 regression guards exactly-once membership; coverage and timeout gates are unchanged.
 Both paddles contribute in co-op. These are automated headless trajectories, not
 human fairness, touch usability or play-depth evidence. The private tutorial,
-endless rooms and scene projector are described below; released-runtime host
-integration and qualification remain required. Candidate geometry is excluded
+endless rooms and scene projector are described below; public host integration
+and qualification remain required. Candidate geometry is excluded
 from public entries and packed artifacts.
 
 `src/games/prism/presentation.ts` privately projects admitted rule state into the
@@ -62,8 +62,30 @@ randomness, avoids the last four recipe keys, and uses a known admitted fallback
 after four draws. It adds no PRNG, clock or checkpoint store. Real-rule tests
 exercise every combination in all profiles and solo/co-op, including mid-play
 restore; these are automated regression checks, not human depth or fairness
-evidence. Runtime seed checkpoints, mastery, host progression and qualification
-remain required before public game integration. Public entries exclude this code.
+evidence. The private session adapter below now binds recipes to runtime seed
+checkpoints. Account progression and qualification remain required before public
+game integration. Public entries exclude this code.
+
+`src/games/prism/session.ts` privately implements the published game-runtime
+0.1.0 `GameRules` contract for tutorial, campaign and endless play. The shared
+runtime remains the only owner of timing, queued intentions, seeded randomness,
+pause and checkpoints. State binds the selected mode/profile/slots, current
+board, bank trace, transition edges and bounded latest feedback. Campaign can
+start at a chosen challenge; it credits only boards cleared in that session.
+Continue (button bit 2) and Retry (bit 4) require a fresh press from the first
+sorted slot. Launch uses bit 1; a new board requires release before another
+serve. Retries preserve the endless recipe without consuming entropy; scores
+derive from authored content and current target health rather than a supplied
+accumulator. Terminal summaries remain until an explicit action.
+
+Tests exercise actual board completion through the released runtime, atomic
+checkpoint restore, complete sequence boundaries, held-button protection,
+bounded recent rooms, final limits and real multiplayer 0.1.0 slot admission.
+The two packages are exact development dependencies while this module is absent
+from all public bundles. Parsing validates structure, not earned history or
+account ownership. The production host, cloud progress/online transport, browser
+input/render/audio integration and human/device/rights qualification remain
+required; these tests are not public-play or ten-hour evidence.
 
 The private `src/games/prism/mastery.ts` projects seven challenge objectives from
 host-trusted completions: each profile's campaign, clean clears, shared co-op

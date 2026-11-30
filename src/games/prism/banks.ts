@@ -7,11 +7,13 @@ export interface PrismBankTrace {
   type: "prismBankTrace"; version: "1.0.0"; stageId: string; profile: PrismProfileId;
   slots: string[]; tick: number; armed: boolean; banked: boolean; hits: number;
 }
-const traceSchema = createSchema({
+/** Private inline checkpoint shape; binding remains in parseTrace. */
+export const prismBankTraceShape = {
   stageId: slug(), profile: field.string().enum(Object.keys(PRISM_PROFILES)),
   slots: field.array(field.string().pattern(/^[a-zA-Z0-9_-]{1,32}$/)).min(1).max(2),
   tick: integer(0, 0x7fffffff), armed: field.boolean(), banked: field.boolean(), hits: integer(0, 192),
-}, "prismBankTrace", exact);
+};
+const traceSchema = createSchema(prismBankTraceShape, "prismBankTrace", exact);
 
 /** Extend the existing rule advance with game-specific facts, never another
  * trajectory, clock or authority. The host must preserve state and trace together.

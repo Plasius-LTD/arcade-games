@@ -12,10 +12,11 @@ lesson progression and human/device evaluation remain with the released host.
 The lessons do not count toward thirty campaign challenges and are not shipped
 through public entries before integration and qualification.
 
-The three arcade packages await first publication and the site awaits the
-published dependency replacement under site #2539. Rules development can proceed
-using released schema and physics without importing an unpublished runtime or
-claiming that a catalogue entry is playable.
+Rules development began while the three arcade packages awaited first
+publication. Runtime and multiplayer 0.1.0 are now published with verified
+main/cd.yml provenance. Private session integration uses those exact releases;
+the arcade catalogue publication and public game qualification remain separate
+obligations. A catalogue entry never establishes playability.
 
 Keep the single-stage rules in `src/games/prism/rules.ts`, absent from all public
 entry imports. `@plasius/gpu-physics@0.1.19` is a development dependency while
@@ -136,3 +137,27 @@ without retaining object IDs, state or a queue. The host owns activation, mute,
 pause/disposal, remote `game.audio.foundation.enabled` evaluation and semantic
 presentation. Frequent contact messages are not live-region announcements.
 The audio dependency remains development-only until reviewed public integration.
+
+The private session adapter implements the released runtime `GameRules` contract
+instead of adding a game clock, input queue, random generator or save format.
+Schema composition reuses the core, trace and recipe shapes; existing parsers
+still enforce cross-field content binding. A single derived board cache is
+bounded and contains no session progress. Restoring state reconstructs content
+without consuming entropy. Feedback is bounded to the latest step and is cleared
+on silent terminal steps, avoiding repeated cues.
+
+Game-owned mode progression uses a fresh leader-only Continue/Retry edge. Retry
+is restricted to lost boards, preserves the room recipe and clears attempt facts.
+Continuing an earned clear advances exactly one board; terminal campaign/tutorial
+and the bounded final endless room freeze. New boards disarm held launch input
+until release. Score is derived from the finite content sequence and parsed
+target health; no client cumulative score is admitted. Recent endless keys must
+match their round family/tier and the current recipe.
+
+Runtime 0.1.0 owns pending input, pause and atomic checkpoint rollback. The real
+multiplayer 0.1.0 authority fixture verifies authenticated slot binding and live
+disable/fencing without introducing a parallel authority. Both packages remain
+development-only until public integration. Strict shape validation does not
+authenticate earned history; host account transactions, transport, presentation
+and rights/device/human qualification remain required. Public exports, pending
+rights/content records and disabled rollout controls are unchanged.

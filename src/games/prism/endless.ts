@@ -10,7 +10,9 @@ const families = ["banks", "timing", "relay", "gravity"] as const;
 export interface PrismEndlessRoom {
   recipe: PrismEndlessRecipe; key: string; family: typeof families[number]; tier: number; stage: PrismStage;
 }
-const recipeSchema = createSchema({ round: integer(0, 1_000_000), choice: integer(0, 7) }, "prismEndlessRecipe", exact);
+/** Private inline checkpoint shape; room reconstruction remains authoritative. */
+export const prismEndlessRecipeShape = { round: integer(0, 1_000_000), choice: integer(0, 7) };
+const recipeSchema = createSchema(prismEndlessRecipeShape, "prismEndlessRecipe", exact);
 
 /** Reconstructing a checkpoint never consumes another random draw. */
 export function parsePrismEndlessRecipe(raw: unknown): PrismEndlessRecipe {
@@ -80,14 +82,20 @@ function reflect(stage: PrismStage, axis: 0 | 1): void {
   for (const field of stage.fields) field.force[axis] = -field.force[axis];
 }
 
+/** Bounded recipe identity without allocating room geometry. */
+export function readPrismEndlessIdentity(raw: unknown) {
+  const recipe = parsePrismEndlessRecipe(raw), family = families[recipe.round % 4]!, tier = Math.min(2, Math.floor(recipe.round / 8));
+  return { recipe, family, tier, key: `pe-${family}-${tier}-${recipe.choice}` };
+}
+
 /** Read one bounded private room, detached and strictly validated by the real rules. */
 export function readPrismEndlessRoom(raw: unknown): PrismEndlessRoom {
-  const recipe = parsePrismEndlessRecipe(raw), family = families[recipe.round % 4]!, tier = Math.min(2, Math.floor(recipe.round / 8));
+  const identity = readPrismEndlessIdentity(raw), { recipe, family, tier } = identity;
   const stage = authorRoom(family, tier, recipe.choice >> 2);
   if (recipe.choice & 1) reflect(stage, 0);
   if (recipe.choice & 2) reflect(stage, 1);
   stage.id = `pe-round-${recipe.round}-${recipe.choice}`;
-  return { recipe, key: `pe-${family}-${tier}-${recipe.choice}`, family, tier, stage: parsePrismStage(stage) };
+  return { ...identity, stage: parsePrismStage(stage) };
 }
 
 /** Select finite authored grammar using caller-owned randomness. Never owns a PRNG or save store. */

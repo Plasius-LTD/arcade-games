@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Bind private Prism tutorial, campaign and endless sessions to published Plasius
+  runtime 0.1.0 inputs, clock, entropy and checkpoints, with real multiplayer
+  0.1.0 admission tests. Preserve explicit transitions, recipe-stable retries,
+  content-derived score and public exclusion pending host/qualification (#2).
+
 - Add bounded rule events, a controlled-bank trace and the seventh challenge
   mastery objective in private progress format 1.1.0. Preserve ordinary rule
   trajectories and require host-authenticated state/trace checkpoints (#2).
