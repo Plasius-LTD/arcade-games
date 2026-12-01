@@ -54,6 +54,18 @@ Released gpu-shared 1.11.2 and gpu-renderer 0.2.69 remain development dependenci
 until public host integration. See the [native smoke procedure and limits](docs/design/prism-scene-validation.md).
 Browser snapshots are not touch/phone, accessibility or ten-hour qualification.
 
+The private `src/games/prism/results.ts` adapter derives terminal campaign/endless
+team points from the released runtime's strict session snapshot and a synchronous
+host view of the committed room. It binds room/epoch, versions, profile and roster,
+separates campaign starting challenges from endless ranking metrics, and forfeits
+departed members without points. Tutorials and inter-board summaries cannot
+finalize. The released multiplayer authority retains live eligibility, fencing
+and one immutable result candidate; the site still owns atomic room/result/outbox
+commitment. A controlled final-board co-op trajectory verifies the real runtime
+and authority path, including duplicate-candidate stability. This is private
+integration evidence, not a published engine, cloud result service or game
+qualification. No player-supplied score or account identity enters an outcome.
+
 The private `src/games/prism/endless.ts` composes bounded original bank, shutter,
 relay-vault and current rooms. Three capped tiers, two formations and X/Y
 reflections yield 96 finite geometry combinations. Strict recipes reconstruct

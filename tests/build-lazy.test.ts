@@ -16,6 +16,7 @@ it("keeps each real built ESM/CJS game import external to the root payload", () 
       expect(bundle).not.toContain("function plannedManifest");
       expect(bundle).not.toContain("createPrismRules");
       expect(bundle).not.toContain("createPrismSessionRules"); expect(bundle).not.toContain("prismSessionState");
+      expect(bundle).not.toContain("createPrismAuthorityResults"); expect(bundle).not.toContain("prism-campaign-01-points-v1");
       expect(bundle).not.toContain("game-runtime"); expect(bundle).not.toContain("game-multiplayer");
       expect(bundle).not.toContain("stepWithEvents");
       expect(bundle).not.toContain("projectPrismFeedback");
@@ -48,6 +49,7 @@ it("keeps unqualified private game rules out of the actual Prism Breaker bundles
       const bundle = readFileSync(join(output, `games/prism-breaker.${extension}`), "utf8");
       expect(bundle).not.toContain("createPrismRules"); expect(bundle).not.toContain("gpu-physics");
       expect(bundle).not.toContain("createPrismSessionRules"); expect(bundle).not.toContain("prismSessionState");
+      expect(bundle).not.toContain("createPrismAuthorityResults"); expect(bundle).not.toContain("prism-campaign-01-points-v1");
       expect(bundle).not.toContain("game-runtime"); expect(bundle).not.toContain("game-multiplayer");
       expect(bundle).not.toContain("stepWithEvents");
       expect(bundle).not.toContain("projectPrismFeedback");

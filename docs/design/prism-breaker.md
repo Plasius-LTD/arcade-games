@@ -158,6 +158,45 @@ cloud saves/results, capabilities and rollout. Ordinary OIDC browser release,
 host infrastructure, rights and human/device/depth qualification remain required.
 This private session increment does not grant public admission.
 
+### Private authoritative terminal-result adapter
+
+Reuse released multiplayer 0.1.0 result preparation and runtime 0.1.0 snapshots.
+Add a game-owned adapter for campaign/endless solo or two-slot co-op; tutorials
+remain local learning and cannot create ranked terminal outcomes. Bind the
+factory to a host-supplied synchronous view of its committed active room, checking
+game/rules/content, profile, roster, player count and solo/co-op mode against the
+strict session configuration. Gameplay assistance is currently unsupported and
+must be empty; accessible difficulty is an implemented profile. Do not create a
+room store, authorization policy, clock or result transaction in this package.
+
+Only final campaign completion, the bounded final endless room, or exhausted
+lives produces an outcome. Ready, playing, preparing and inter-board summaries
+return null. Read the actual runtime snapshot, require a safe nonnegative tick
+that is not before the current board tick, and derive shared team points with the
+existing strict session inspector. No client cumulative score or outcome field
+is accepted. Pin distinct metric identities for campaign starting challenge and
+endless play; room partitioning retains profile, player mode and exact versions.
+
+At terminal evaluation, read the current committed room through the injected
+host port and reject a foreign room, epoch, configuration or roster. A member
+who has left receives a forfeited outcome without points; each remaining member
+receives the same shared score. Released authority still checks its own current
+room, creates the immutable candidate, applies live ranking eligibility, fences
+and pauses simulation, and rejects client finalisation arguments. The site must
+atomically commit room/result/outbox and use the existing replay classifier.
+Parsing and a pure outcome are not proof of earned history or authorization.
+
+Define tests before implementation: live/nonterminal rejection; all campaign
+start metrics; terminal win/loss and bounded endless score; malformed snapshot
+and foreign room/profile/version/roster/assistance; detached output and mutated
+caller options; current departures and no private identity output. Exercise a
+real controlled final authored co-op board through released runtime/authority,
+then immutable duplicate candidate, forged client fields, departure, live
+eligibility, revoked controls and stale/fenced room cases. Structural terminal
+fixtures test boundaries only and must not be described as play evidence.
+Preserve every existing completion witness, full coverage and the private public
+bundle boundary. Cloud integration and human/device/rights qualification remain.
+
 Use world coordinates X horizontal, Y vertical and Z into the chamber. Initial
 arena bounds are X ±7, Y ±5, Z -13 to +14. A paddle moves in X/Y at Z -10;
 targets and barriers occupy distinct X/Y/Z volumes ahead of it. A ball can hit

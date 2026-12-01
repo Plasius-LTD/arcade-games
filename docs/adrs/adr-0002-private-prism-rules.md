@@ -161,3 +161,18 @@ development-only until public integration. Strict shape validation does not
 authenticate earned history; host account transactions, transport, presentation
 and rights/device/human qualification remain required. Public exports, pending
 rights/content records and disabled rollout controls are unchanged.
+
+The private terminal-result adapter reuses the session inspector and released
+multiplayer result contract. Campaign/endless final clears and exhausted lives
+produce shared points; tutorials and inter-board summaries do not finalize.
+Campaign-start and endless metrics remain distinct. The adapter binds exact
+game/version/profile/roster/solo-or-co-op configuration to a host-owned synchronous
+committed-room view and its initial room/epoch. Unsupported gameplay assistance
+fails closed. Current departed members forfeit without score; no subject,
+connection identity or alias enters the game outcome.
+
+Released authority independently checks its live room and eligibility, prepares
+one immutable result candidate and stops the runtime. A stale host view that
+misclassifies a departed member is rejected there. The game adapter owns no
+authority, room cache, clock, transport, rank permission or result store. Host
+atomic room/result/outbox commitment and all public qualification remain pending.

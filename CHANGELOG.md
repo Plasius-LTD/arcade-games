@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Add private Prism terminal-result projection using released runtime and
+  multiplayer contracts, deriving shared scores from actual session state,
+  isolating campaign-start/endless metrics, binding committed room identity and
+  forfeiting departed members. Keep ranking policy and atomic commitment with
+  the authority/host and retain public exclusion (#2).
+
 - Bind private Prism tutorial, campaign and endless sessions to published Plasius
   runtime 0.1.0 inputs, clock, entropy and checkpoints, with real multiplayer
   0.1.0 admission tests. Preserve explicit transitions, recipe-stable retries,
