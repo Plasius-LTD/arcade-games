@@ -1,6 +1,6 @@
 {
   "name": "@plasius/arcade-games",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lazy original spatial arcade catalogue and versioned content contracts",
   "type": "module",
   "sideEffects": false,

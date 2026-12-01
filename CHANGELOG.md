@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 - Reject build-metadata aliases of reserved versions using npm’s canonical registry identity (#59).
 
 - Preserve the real staged registration version and allocate an unreserved public release through the shared Schema workflow, with independent publication guards (#59).
@@ -99,5 +101,6 @@
 - Establish schema-baseline governance, public legal templates and the tracked
   lazy catalogue/content design, with all games explicitly unqualified (#1).
 
-[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.1...HEAD
 [0.1.0]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.1
