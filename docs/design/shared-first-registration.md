@@ -1,5 +1,7 @@
 # Shared first package registration
 
+> Superseded: the stored-credential route is retired. Use [the tokenless registration procedure](../design/tokenless-registration.md). The historical credential instructions below must not be executed.
+
 Feature Plasius-LTD/plasius-ltd-site#1597, Story #2547, package Task #47.
 Inherited control: `platform.public-artifact-integrity.enabled`; all integrity checks
 remain unconditional. Publication does not enable a runtime feature.
