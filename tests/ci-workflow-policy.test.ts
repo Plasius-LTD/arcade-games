@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const read = (path: string): string =>
@@ -11,18 +13,32 @@ const releasePrepareWorkflow = read(".github/workflows/release-prepare.yml");
 const npmConfig = read(".npmrc");
 
 describe("release workflow trust boundaries", () => {
-  it("runs the complete coverage command without forwarding runner-specific options into its Node merger", () => {
-    const step = ciWorkflow.split("      - name: Test with coverage\n")[1]?.split("\n      - name:")[0];
+  it("runs native combined coverage and the complete Node suites without forwarding runner-specific options", () => {
+    const step = ciWorkflow.split("      - name: Verify complete tests and combined coverage\n")[1]?.split("\n      - name:")[0];
     expect(step).toBeDefined();
     const script = step?.split("        run: |\n")[1];
     expect(script).toBeDefined();
-    const npmContract = 'npm() { if [ "$#" -eq 2 ] && [ "$1" = run ] && [ "$2" = test:coverage ]; then return 0; else echo "unexpected coverage arguments" >&2; return 64; fi; }\n';
-    const result = spawnSync("bash", ["-c", npmContract + script], { encoding: "utf8" });
+    const npmContract = 'npm() { if [ "$#" -eq 2 ] && [ "$1" = run ] && [ "$2" = posttest:coverage ]; then return 0; else echo "unexpected coverage arguments" >&2; return 64; fi; }\n';
+    const nativeContract = 'node() { printf "%s\\n" "$*" >&2; }\n';
+    const cwd = mkdtempSync(join(tmpdir(), "arcade-coverage-command-"));
+    let result;
+    try {
+      result = spawnSync("bash", ["-c", npmContract + nativeContract + script], {
+        cwd, encoding: "utf8", env: { ...process.env, GITHUB_SHA: "a".repeat(40), GITHUB_RUN_ID: "123", GITHUB_RUN_ATTEMPT: "1" },
+      });
+    } finally { rmSync(cwd, { recursive: true, force: true }); }
     expect(result.status, result.stderr).toBe(0);
+    expect(result.stderr.split("\n").filter(Boolean)).toEqual([
+      `scripts/verify-coverage-shards.mjs assemble ${"a".repeat(40)} 123 1 coverage-shards .vitest/merged`,
+      "node_modules/vitest/vitest.mjs list --json",
+      "node_modules/vitest/vitest.mjs --merge-reports=.vitest/merged --coverage --reporter=default --reporter=json --outputFile=coverage-merged.json",
+      "scripts/verify-coverage-shards.mjs verify coverage-discovery.json coverage-merged.json",
+    ]);
     const scripts = JSON.parse(read("package.json")).scripts;
     const command = scripts["test:coverage"] + " && " + scripts["posttest:coverage"];
     expect(command).toContain("vitest run --coverage");
     expect(command).toContain("npm run test:privacy");
+    expect(command).toContain("npm run test:first-publication");
     expect(command).toContain("fs.appendFileSync('coverage/lcov.info'");
     expect(read("vitest.config.ts")).toContain('"lcov"');
     expect(ciWorkflow).toContain("Enforce line coverage >= 80%");
@@ -32,8 +48,8 @@ describe("release workflow trust boundaries", () => {
     expect(ciWorkflow).toContain('branches: ["**"]');
     expect(ciWorkflow).not.toContain("pull_request:");
     expect(ciWorkflow).not.toContain("pull_request_target:");
-    expect(ciWorkflow.match(/group: Public CI - Quarantined/gu)).toHaveLength(3);
-    expect(ciWorkflow.match(/labels: \[self-hosted, Linux, X64\]/gu)).toHaveLength(3);
+    expect(ciWorkflow.match(/group: Public CI - Quarantined/gu)).toHaveLength(4);
+    expect(ciWorkflow.match(/labels: \[self-hosted, Linux, X64\]/gu)).toHaveLength(4);
     expect(ciWorkflow).not.toContain("ubuntu-latest");
     expect(ciWorkflow).toContain("github.event_name == 'push'");
   });
