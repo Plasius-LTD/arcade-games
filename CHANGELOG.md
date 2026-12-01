@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 - Update only ESLint's transitive development cross-spawn lock from 7.0.6 to
   7.1.2 for GHSA-ghv9-86vm-4v8m, with installed lock/parser/argument regressions
   and a real child-process compatibility check. Preserve all runtime dependencies
@@ -89,3 +91,6 @@
   CD route, pending operator credential authorization and permanent OIDC handover.
 - Establish schema-baseline governance, public legal templates and the tracked
   lazy catalogue/content design, with all games explicitly unqualified (#1).
+
+[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.0
