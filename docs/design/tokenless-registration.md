@@ -63,7 +63,12 @@ SHA or a local build as the final pipeline artifact.
 7. Configure and freshly list the exact Trusted Publisher:
    `Plasius-LTD/arcade-games`, `cd.yml`, `production`, direct publishing allowed.
    Complete the provider's owner 2FA. No persistent credential is created or stored.
-8. A staged semver is reserved. Use ordinary main `cd.yml`, `phase=prepare`,
+8. A staged semver is reserved. Adopt the reviewed Schema #95 reservation-aware
+   preparation and publish-validation guard first. Record the exact approved 0.1.0
+   stage/source/run/attempt/artifact/hash in `.github/npm-version-reservations.json`.
+   The record grants no staging authority. Reserved versions cannot take the
+   incomplete-release retry path or use `bump=none`; direct publish validation also
+   rejects them. Use ordinary main `cd.yml`, `phase=prepare`,
    `bump=patch` to allocate unused 0.1.1. The pipeline generates version/changelog
    metadata. Verify its PR and main CI before the normal OIDC publish job runs.
    Do not attempt to publish 0.1.0 or promote it with OIDC. Reconcile any unexpected

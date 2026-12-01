@@ -257,3 +257,11 @@ locally; a different version is prepared and published through normal OIDC CD,
 then the obsolete stage is rejected after public verification. See the
 [registration procedure](docs/design/tokenless-registration.md). Registration and
 public-release verification remain pending; no game or site rollout is enabled.
+
+The initial real 0.1.0 registration archive is reserved in npm and must never be
+used as a public release. The shared Schema reservation guard records its exact
+workflow artifact and prevents retry/direct-publication reuse. Normal patch
+preparation allocates the unused public version; later retries remain idempotent.
+See the [version-reservation design](docs/design/npm-version-reservations.md).
+The provider marker is not usable Arcade, and public games remain independently
+qualified. No stage is approved or promoted by this workflow.
