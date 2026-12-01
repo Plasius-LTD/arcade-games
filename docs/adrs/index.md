@@ -6,3 +6,5 @@
 - [ADR 0004: Shared Schema registration](adr-0004-shared-schema-registration.md)
 - [ADR 0005: Build tool dependency removal](adr-0005-build-tool-dependency-removal.md)
 - [ADR 0006: Tokenless initial registration](adr-0006-tokenless-initial-registration.md)
+
+- [ADR 0007: Preserve reserved npm versions](adr-0007-npm-version-reservations.md)
