@@ -265,3 +265,5 @@ preparation allocates the unused public version; later retries remain idempotent
 See the [version-reservation design](docs/design/npm-version-reservations.md).
 The provider marker is not usable Arcade, and public games remain independently
 qualified. No stage is approved or promoted by this workflow.
+
+Build-label variants use the same reserved-version identity as npm, so they cannot bypass the registration reservation.

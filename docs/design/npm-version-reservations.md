@@ -31,3 +31,7 @@ The preparation and publish-validation workflows invoke this same helper. It is
 not part of the published runtime package and cannot contact npm or create a
 stage. Package-source and release metadata changes still require normal review,
 exact source/main CI and the approved OIDC production workflow.
+
+## Registry version identity
+
+Reservation lookup and duplicate detection compare the core/prerelease portion before `+`, matching npm’s actual `semver.clean` registry identity. Build-label aliases cannot reuse the real staged version. Tests cover the alias and distinct-prerelease cases.

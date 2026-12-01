@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Reject build-metadata aliases of reserved versions using npm’s canonical registry identity (#59).
+
 - Preserve the real staged registration version and allocate an unreserved public release through the shared Schema workflow, with independent publication guards (#59).
 
 - Require tokenless npm publication and add verified artifact preparation to the
