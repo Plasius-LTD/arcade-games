@@ -74,3 +74,14 @@ These are short development checks on one desktop browser, including a narrow
 viewport. They do not establish physical touch-device support, sustained GPU
 performance, an accessibility audit, online integration or ten-hour human depth.
 The camera/ball/target readability still needs assessment in the production host.
+
+After integrating approved release safeguards from main, the full local run
+passes 1,156 Vitest cases, 24 privacy, 57 registration and 36 reserved-version
+cases. Types, lint, dual build, exact package inventory and the full dependency
+audit pass with zero findings. All nine changed game sources appear in LCOV with
+100% line coverage; the mapper also has 100% branch/function coverage. Combined
+LCOV records contain 1,685/1,748 covered lines, 1,300/1,345 branches and 382/385
+functions (the shared publication verifier has both V8 and native coverage).
+All 150 public build files match the independently verified staged artifact
+byte for byte. Remote CI, package release and public host qualification remain
+separate obligations.
