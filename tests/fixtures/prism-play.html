@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Prism Breaker — private playtest</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font: 16px/1.5 system-ui; color: #edf3ff; background: #080e1c; }
+    main { max-width: 960px; margin: auto; }
+    h1 { margin-bottom: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; }
+    label { display: grid; gap: 4px; }
+    button, select { min-width: 44px; min-height: 44px; padding: 10px 14px; font: inherit;
+      color: inherit; background: #203351; border: 1px solid #829bc1; border-radius: 6px; }
+    button:disabled { opacity: .55; }
+    :focus-visible { outline: 3px solid #ffdf73; outline-offset: 3px; }
+    canvas { display: block; width: 100%; aspect-ratio: 16/9; touch-action: none; border: 1px solid #829bc1; background: #080e1c; }
+    #announcement { min-height: 1.5em; color: #ffdf73; }
+    #hud { display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { color: #c0d0e8; }
+  </style>
+</head>
+<body><main>
+  <h1>Prism Breaker</h1>
+  <p class="note">Private development playtest. This is not the public arcade or a completed game qualification.</p>
+  <p id="instructions">Drag across the chamber to move your paddle. Tap Launch to serve, then catch the returning ball.
+    Aim a return with the edge of your paddle. You can also focus the chamber and use arrow keys or W/A/S/D, with Space to serve.
+    The direction buttons are an alternative to dragging. Pause keeps your current board; Resume is always explicit.</p>
+  <div class="controls">
+    <label>Session <select id="mode"><option value="tutorial">Six-lesson tutorial</option><option value="campaign">Thirty-board campaign</option><option value="endless">Seeded endless rooms</option></select></label>
+    <label>Difficulty <select id="profile"><option value="accessible">Accessible</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select></label>
+    <button id="new">New session</button><button id="resume" disabled>Resume</button><button id="pause" disabled>Pause</button>
+  </div>
+  <p id="announcement" role="status" aria-live="polite">Preparing the chamber…</p>
+  <p id="lesson"></p>
+  <div id="hud" aria-label="Session progress"><span id="board">Board —</span><span id="score">Score 0</span><span id="lives">Lives —</span><span id="phase">Preparing</span></div>
+  <canvas width="960" height="540" tabindex="0" aria-label="Prism Breaker chamber" aria-describedby="instructions lesson">Use a browser supporting WebGPU to play this private 3D preview.</canvas>
+  <div class="controls" aria-label="Game actions">
+    <button id="launch" disabled>Launch</button><button id="continue" disabled>Continue</button><button id="retry" disabled>Retry board</button>
+    <button data-x="-1" data-y="0" disabled>Move left</button><button data-x="1" data-y="0" disabled>Move right</button>
+    <button data-x="0" data-y="1" disabled>Move up</button><button data-x="0" data-y="-1" disabled>Move down</button>
+  </div>
+  <details><summary>Playtest diagnostics</summary><pre id="diagnostics"></pre></details>
+  <p class="note">This local session has no account saves, online play or audio. Starting a new session discards the current run.</p>
+</main>
+<script type="module">
+import { createGameRuntime } from '@plasius/game-runtime';
+import { createBrowserGameControls, createBrowserGameLoop } from '@plasius/game-runtime/browser';
+import { createGameSceneAdapter } from '@plasius/gpu-shared/game-scene';
+import { createPrismInputMapper } from '/src/games/prism/controls.ts';
+import { createPrismSessionRules } from '/src/games/prism/session.ts';
+import { createPrismPresentation } from '/src/games/prism/presentation.ts';
+
+const find = id => document.getElementById(id);
+const canvas = document.querySelector('canvas'), controls = createBrowserGameControls(canvas);
+const directions = [...document.querySelectorAll('button[data-x]')];
+const lessons = {
+  'pt-01': 'Launch and return: clear both targets. Watch the ball grow as it approaches your paddle.',
+  'pt-02': 'Depth aiming: clear the near, middle and far targets. An off-centre return changes the ball’s direction.',
+  'pt-03': 'Wall banks: use a side wall to reach targets around the central pier.',
+  'pt-04': 'Armour and relays: strike the marked relay twice to open the chamber, then clear the target inside.',
+  'pt-05': 'Moving gates: time a return through the moving opening.',
+  'pt-06': 'Gravity: the framed current bends the ball upward. Allow for it when returning the ball.',
+};
+let runtime, rules, loop, adapter, projection, sceneAbort, sceneKey;
+let generation = 0, disposed = false, preparing = false, failed = false;
+const announce = message => { if (find('announcement').textContent !== message) find('announcement').textContent = message; };
+const dimensions = () => {
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+  return { width, height: Math.max(1, Math.round(width * 9 / 16)) };
+};
+function update() {
+  if (!runtime || disposed) return;
+  const snapshot = runtime.snapshot(), state = snapshot.state, info = rules.inspect(state);
+  const active = runtime.status() === 'running' && !preparing && !failed;
+  find('board').textContent = `Board ${state.index + 1} · ${info.boardId ?? 'preparing'}`;
+  find('score').textContent = `Score ${info.score}`;
+  find('lives').textContent = `Lives ${state.core?.lives ?? '—'}`;
+  find('phase').textContent = info.phase;
+  find('lesson').textContent = lessons[info.boardId] ?? 'Clear every target. Marked relays open barriers; stripes show remaining armour.';
+  find('resume').disabled = failed || preparing || active || info.phase === 'finished';
+  find('pause').disabled = !active;
+  find('launch').disabled = !active || info.phase !== 'ready';
+  find('continue').disabled = !active || info.phase !== 'complete';
+  find('retry').disabled = !active || info.phase !== 'lost';
+  directions.forEach(button => { button.disabled = !active || !['ready', 'playing'].includes(info.phase); });
+  find('diagnostics').textContent = JSON.stringify({ tick: snapshot.tick, runtime: runtime.status(), mode: state.mode,
+    profile: state.profile, attempt: info.attempt, phase: info.phase, boardId: info.boardId,
+    paddle: state.core?.paddles[0] ?? null, ball: state.core?.ball ?? null, presentation: adapter?.getSnapshot() ?? null }, null, 2);
+}
+function fail() {
+  if (disposed || failed) return;
+  failed = true; preparing = false; generation++;
+  loop?.stop(); controls.clear(); sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
+  announce('The 3D chamber could not continue. Your local run is paused. Start a new session to try again.'); update();
+}
+async function prepareScene(board, key) {
+  // Invalidate callbacks before aborting: disposal may report synchronously.
+  const current = ++generation, abort = new AbortController();
+  loop.stop(); controls.clear(); preparing = true;
+  sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
+  sceneAbort = abort; sceneKey = key;
+  announce('Preparing the next chamber…'); update();
+  let candidate;
+  try {
+    const projected = createPrismPresentation(board.stage, ['local'], runtime.snapshot().state.profile);
+    candidate = await createGameSceneAdapter({ enabled: true, canvas, meshes: projected.readMeshes(), ...dimensions(),
+      signal: abort.signal, onUnavailable: () => { if (generation === current) fail(); } });
+    if (disposed || current !== generation) { candidate?.destroy(); return; }
+    if (!candidate) throw new Error('scene-unavailable');
+    adapter = candidate; projection = projected;
+    adapter.offer(projection.project(runtime.snapshot().state.core));
+    await adapter.flush();
+    if (disposed || current !== generation) return;
+    preparing = false; announce('Chamber ready. Choose Resume, then Launch.'); update();
+  } catch {
+    candidate?.destroy();
+    if (!disposed && current === generation) fail();
+  }
+}
+function render(snapshot) {
+  if (disposed || failed) return;
+  try {
+    const state = snapshot.state, board = rules.readBoard(state);
+    if (!board) { update(); return; }
+    const key = `${state.attempt}:${board.stage.id}`;
+    if (sceneKey !== key) { void prepareScene(board, key); return; }
+    if (adapter && !preparing) adapter.offer(projection.project(board.state));
+    if (['stage-complete', 'lost'].includes(board.state.phase)) {
+      announce(board.state.phase === 'lost' ? 'No lives remaining. Choose Retry board to try this board again.'
+        : rules.inspect(state).phase === 'finished' ? 'Session complete. Start a new session to play again.' : 'Board complete. Choose Continue when ready.');
+    }
+    update();
+  } catch { fail(); }
+}
+function newSession() {
+  generation++; sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
+  adapter = projection = sceneKey = undefined; preparing = failed = false;
+  const profile = find('profile').value;
+  rules = createPrismSessionRules({ mode: find('mode').value, profile, slots: ['local'] });
+  const map = createPrismInputMapper(profile);
+  runtime = createGameRuntime(rules, { seed: 17, players: ['local'], ports: {
+    sampleInput: ({ tick, players }) => {
+      const sample = controls.sample(), state = runtime.snapshot().state;
+      return players.map(player => map(sample, player, tick, state.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null));
+    }, render,
+  } });
+  loop = createBrowserGameLoop(runtime, { window, document,
+    onSuspend: () => { controls.clear(); if (!failed && !preparing) announce('Paused. Choose Resume to continue.'); update(); },
+    onError: fail,
+  });
+  loop.stop(); render(runtime.snapshot());
+  if (!runtime.snapshot().state.core) announce('Choose Resume to prepare the first endless room.');
+  update();
+}
+find('new').onclick = newSession;
+find('resume').onclick = () => {
+  if (disposed || preparing || failed) return;
+  try { controls.clear(); canvas.focus({ preventScroll: true }); loop.start(); announce('Playing. Use Launch when your ball is ready.'); update(); }
+  catch { fail(); }
+};
+find('pause').onclick = () => loop.stop();
+for (const [id, bits] of [['launch', 1], ['continue', 2], ['retry', 4]]) find(id).onclick = () => controls.pulse(bits);
+for (const button of directions) button.onclick = () => controls.nudge(Number(button.dataset.x), Number(button.dataset.y));
+const observer = new ResizeObserver(() => {
+  if (adapter && !failed && !disposed) { try { const size = dimensions(); adapter.resize(size.width, size.height); update(); } catch { fail(); } }
+});
+observer.observe(canvas);
+window.addEventListener('pagehide', () => {
+  disposed = true; generation++; observer.disconnect(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); controls.dispose(); adapter?.destroy();
+}, { once: true });
+newSession();
+</script></body></html>

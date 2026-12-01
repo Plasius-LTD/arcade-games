@@ -79,7 +79,7 @@ checkpoints. Account progression and qualification remain required before public
 game integration. Public entries exclude this code.
 
 `src/games/prism/session.ts` privately implements the published game-runtime
-0.1.0 `GameRules` contract for tutorial, campaign and endless play. The shared
+0.2.0 `GameRules` contract for tutorial, campaign and endless play. The shared
 runtime remains the only owner of timing, queued intentions, seeded randomness,
 pause and checkpoints. State binds the selected mode/profile/slots, current
 board, bank trace, transition edges and bounded latest feedback. Campaign can
@@ -96,8 +96,22 @@ bounded recent rooms, final limits and real multiplayer 0.1.0 slot admission.
 The two packages are exact development dependencies while this module is absent
 from all public bundles. Parsing validates structure, not earned history or
 account ownership. The production host, cloud progress/online transport, browser
-input/render/audio integration and human/device/rights qualification remain
+audio integration and human/device/rights qualification remain
 required; these tests are not public-play or ten-hour evidence.
+
+The [private browser playtest](docs/design/prism-browser-playtest.md) composes
+that session with released runtime 0.2.0 browser controls and animation, and the
+existing native scene adapter. `src/games/prism/controls.ts` maps normalized
+touch targets or focused directions to the actual profile-sized paddle, retaining
+its current position after cancellation. It owns no listener, clock or input queue.
+Serve `tests/fixtures/prism-play.html` with the installed Vite development server:
+`node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4175`.
+Open `/tests/fixtures/prism-play.html`, choose a mode/profile and New session,
+then Resume and Launch. Use the labelled direction buttons or focused arrow/WASD
+keys as alternatives to dragging. The fixture pauses on focus loss and during
+board setup, requires explicit resume, and preserves state through canvas resize.
+It has no account saves, online authority or audio and is excluded from all public
+entries. Its native browser checks are development evidence only.
 
 The private `src/games/prism/mastery.ts` projects seven challenge objectives from
 host-trusted completions: each profile's campaign, clean clears, shared co-op

@@ -176,3 +176,15 @@ one immutable result candidate and stops the runtime. A stale host view that
 misclassifies a departed member is rejected there. The game adapter owns no
 authority, room cache, clock, transport, rank permission or result store. Host
 atomic room/result/outbox commitment and all public qualification remain pending.
+
+The private continuous browser fixture consumes verified public game-runtime
+0.2.0 controls, input sampling and the single animation driver. A pure game-owned
+mapper applies profile geometry and neutral-input semantics; it adds no browser
+listeners, queue, timer or mutable target. Actual fixed ticks determine movement
+and runtime identity determines admission. The fixture composes the existing
+session and presentation with native gpu-shared resources, cancels stale board
+setup, and requires explicit local resume after suspension. Its fixed-aspect
+canvas resizes through the scene adapter without changing game state.
+The fixture has no account/online authority, cloud progress or audio. It remains
+development-only and excluded from the exact public inventory; physical-device,
+accessibility, rights and human-depth qualification are still required.

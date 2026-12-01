@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Add private continuous Prism browser play using the published game-runtime
+  0.2.0 controls and animation, a strict stateless paddle-intention mapper and
+  the existing native scene adapter. Include semantic controls, explicit resume,
+  cancelled-input stability and generation-bound scene setup. Preserve the
+  public package boundary and all game qualification requirements (#2).
+
 - Update only ESLint's transitive development cross-spawn lock from 7.0.6 to
   7.1.2 for GHSA-ghv9-86vm-4v8m, with installed lock/parser/argument regressions
   and a real child-process compatibility check. Preserve all runtime dependencies

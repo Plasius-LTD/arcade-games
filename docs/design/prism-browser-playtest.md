@@ -1,0 +1,76 @@
+# Private Prism browser playtest
+
+Task arcade-games #2, Story site #2423, Feature #2391. Inherit the disabled
+`arcade.games.prism-breaker.enabled` control and the existing qualified-batch
+admission policy. This development fixture grants no production admission.
+
+The published and independently verified game-runtime 0.2.0 now supplies the
+browser controls and animation driver previously missing from Prism's private
+session candidate. Keep those generic capabilities in the runtime package.
+Use it as an exact development dependency with the existing released physics,
+scene adapter and native renderer. Preserve the frozen session/results candidate
+and first-publication main while preparing this independent increment.
+
+Add a pure game-owned intention mapper between BrowserControlSample and the
+existing Prism GameInput contract. Pointer coordinates are absolute normalized
+paddle targets. Focused keyboard directions and semantic nudges move the target
+one normalized unit per second at the existing fixed tick interval; targets stay
+within the profile's actual paddle bounds. Neutral input retains the actual
+paddle position, including after cancellation. Pointer input takes precedence
+over simultaneous directions. Launch, Continue and Retry remain bits 1, 2 and 4.
+Use runtime-provided tick/sequence/player identity and reject malformed samples,
+unknown bits, nonfinite/out-of-range positions and foreign paddle identity.
+Own no event listener, input queue, timer, random source or mutable game state.
+
+Define requirement tests before this mapper: pointer/keyboard equivalence,
+profile geometry, bounds, neutral and initial-endless inputs, button/sequence
+preservation, detached data, malformed values and actual released-runtime
+sampling/restore. Retain all prior session, authority, content and completion
+witnesses. Every changed source remains in combined LCOV at >=80% in all metrics.
+
+The development-only browser fixture offers complete solo tutorial, campaign
+and seeded endless sessions with the three existing profiles. It composes the
+real private session, mapper and scene projection with released runtime controls,
+animation and GPU resources. Use a labelled focusable canvas, touch-first
+instructions, >=44-pixel semantic controls, visible focus, direction alternatives
+to dragging and explicit Launch/Continue/Retry/Pause/Resume actions. Keep page
+zoom and unrelated keyboard controls intact.
+
+The runtime alone advances fixed ticks and samples current intentions. Scene
+submission/resize/coalescing/disposal belong to gpu-shared. Stop and clear controls
+on suspension; require explicit resume. Cancel and generation-bind asynchronous
+scene setup when a board, mode or profile changes or the page is torn down, so a
+stale setup cannot restart play or retain GPU resources. Preserve actual session
+state through ordinary resize. Display score/lives/board from validated state;
+do not invent earned progress, account saves, network authority or telemetry.
+
+Run native browser play/control/pause/transition/resize/disposal checks separately
+from unit verification, and preserve the exact public package boundary. The new
+fixture and mapper stay excluded from published metadata entries. README,
+Unreleased and ADR 0002 describe this increment. Public host integration,
+co-op transport, audio/preferences, rights review, physical-device accessibility
+and performance, and ten meaningful human hours remain separate release gates.
+
+## Development verification — 1 December 2026
+
+The mapper requirements failed before implementation and then passed 22 cases
+against released runtime 0.2.0. A native browser playthrough found that cancelling
+the old scene during a board change could synchronously report failure before
+the new generation was installed. The fixture-controller regression reproduced
+the disabled Resume button. Invalidate old callbacks before cancellation; all
+four lifecycle tests now pass, covering that transition, reordered asynchronous
+session setup, teardown and current renderer failure without automatic retry.
+
+The native desktop check served and damaged targets, used semantic movement,
+focused keys and a pointer drag, and retained the paddle after pointer release.
+It cleared tutorial pt-01 for 200 points, advanced to pt-02, resumed and moved
+there after the fix. Expert endless mode generated and rendered pe-round-0-5;
+accessible campaign mode rendered pb-01 with five lives. No inspected browser
+error or warning was reported. A paused 390×844 viewport retained tick 481 and
+the exact paddle position, had no horizontal overflow and kept every button and
+selector at least 44 pixels tall. The viewport override was reset afterwards.
+
+These are short development checks on one desktop browser, including a narrow
+viewport. They do not establish physical touch-device support, sustained GPU
+performance, an accessibility audit, online integration or ten-hour human depth.
+The camera/ball/target readability still needs assessment in the production host.
