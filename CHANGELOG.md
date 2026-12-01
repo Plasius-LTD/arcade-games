@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Require tokenless npm publication and add verified artifact preparation to the
+  existing release workflow, with an owner-approved initial registration procedure.
+
 ## [0.1.0] - 2026-12-01
 
 - Update only ESLint's transitive development cross-spawn lock from 7.0.6 to

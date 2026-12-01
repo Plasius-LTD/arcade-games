@@ -245,11 +245,15 @@ remain governed by the [publication route](docs/design/first-publication.md).
 
 ## Package registration and trusted publishing
 
-The release workflow follows the shared `@plasius/schema` template. The reviewed
-enrollment allows only `@plasius/arcade-games@0.1.0` through main `cd.yml` and the
-`production` environment, using the standard temporary `NPM_TOKEN`. The default
-release path remains OIDC. No package-specific secret is introduced. See the
-[registration design](docs/design/shared-first-registration.md) and
-[ADR 0004](docs/adrs/adr-0004-shared-schema-registration.md) for exact admission, credential cleanup
-and the verified OIDC handover. Publication remains incomplete until CD and npm
-registry integrity are verified.
+Every public release uses main `cd.yml`, the `production` environment and npm
+Trusted Publishing. Credential registration and its enrollment descriptor are
+retired. The Schema-aligned `pack` phase performs the same exact-source validation
+and build without publishing, producing the immutable archive for review.
+
+The owner approved a narrow one-time registration by staging that real pipeline
+archive with the existing interactive npm login. npm's generated registration
+marker is not usable Arcade. The reserved staged version is never promoted
+locally; a different version is prepared and published through normal OIDC CD,
+then the obsolete stage is rejected after public verification. See the
+[registration procedure](docs/design/tokenless-registration.md). Registration and
+public-release verification remain pending; no game or site rollout is enabled.

@@ -1,5 +1,7 @@
 # ADR 0004: Shared Schema package registration
 
+> Superseded: the stored-credential route is retired. Use [the tokenless registration procedure](../design/tokenless-registration.md). The historical credential instructions below must not be executed.
+
 Status: Accepted for implementation; publication and OIDC verification remain open.
 Date: 2026-11-24. Package Task #47, site Story #2547 and Feature #1597.
 
