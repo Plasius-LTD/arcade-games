@@ -208,6 +208,11 @@ integrity and implementation remain Plasius. Full installed-code checks exclude
 no matcher directory. The adapter intentionally rejects `makeRe()`; custom Vite
 asset filters must use reviewed RegExp values rather than glob strings.
 Complete discovery, coverage, package consumers and ordinary CI/CD remain required.
+ESLint's development-only process launcher is locked to cross-spawn 7.1.2,
+within its existing compatible range, to include the Windows batch-argument fix
+and compatibility corrections. Installed-parser regression fixtures and a real
+literal-argument child-process control guard the update; native Windows execution
+is not claimed. See [build dependency hygiene](docs/design/build-dependency-hygiene.md).
 The exact public tarball has 153 paths: root plus 24 ESM/CJS/map/declaration entries,
 README, LICENSE and package metadata. Runtime validation uses published
 `@plasius/schema@1.5.0`; package and provider mechanics remain in their owning
