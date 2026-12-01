@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Update only ESLint's transitive development cross-spawn lock from 7.0.6 to
+  7.1.2 for GHSA-ghv9-86vm-4v8m, with installed lock/parser/argument regressions
+  and a real child-process compatibility check. Preserve all runtime dependencies
+  and public outputs (#2).
+
 - Execute all gameplay coverage in four bounded native CI shards, requiring a
   same-source/run/attempt merge and exact passed-test inventory before the ordinary
   coverage, privacy and first-publication gates. Preserve every completion witness,
