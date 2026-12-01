@@ -8,16 +8,6 @@
   cancelled-input stability and generation-bound scene setup. Preserve the
   public package boundary and all game qualification requirements (#2).
 
-- Update only ESLint's transitive development cross-spawn lock from 7.0.6 to
-  7.1.2 for GHSA-ghv9-86vm-4v8m, with installed lock/parser/argument regressions
-  and a real child-process compatibility check. Preserve all runtime dependencies
-  and public outputs (#2).
-
-- Execute all gameplay coverage in four bounded native CI shards, requiring a
-  same-source/run/attempt merge and exact passed-test inventory before the ordinary
-  coverage, privacy and first-publication gates. Preserve every completion witness,
-  timeout, coverage threshold and public package entry (#2).
-
 - Add private Prism terminal-result projection using released runtime and
   multiplayer contracts, deriving shared scores from actual session state,
   isolating campaign-start/endless metrics, binding committed room identity and
@@ -42,6 +32,30 @@
   best and exact duplicate/restore handling. Host authority and public game
   qualification remain required (#2).
 
+- Add private challenge mastery projection for distinct profile, clean and shared
+  co-op clears, with bounded canonical facts, monotonic merges and duplicate/restore
+  idempotency. Retain host authority and account transactions; the implementation
+  remains excluded from public bundles (#2).
+
+- Reject build-metadata aliases of reserved versions using npm’s canonical registry identity (#59).
+
+- Preserve the real staged registration version and allocate an unreserved public release through the shared Schema workflow, with independent publication guards (#59).
+
+- Require tokenless npm publication and add verified artifact preparation to the
+  existing release workflow, with an owner-approved initial registration procedure.
+
+## [0.1.0] - 2026-12-01
+
+- Update only ESLint's transitive development cross-spawn lock from 7.0.6 to
+  7.1.2 for GHSA-ghv9-86vm-4v8m, with installed lock/parser/argument regressions
+  and a real child-process compatibility check. Preserve all runtime dependencies
+  and public outputs (#2).
+
+- Execute all gameplay coverage in four bounded native CI shards, requiring a
+  same-source/run/attempt merge and exact passed-test inventory before the ordinary
+  coverage, privacy and first-publication gates. Preserve every completion witness,
+  timeout, coverage threshold and public package entry (#2).
+
 - Schedule all 180 campaign and 576 endless completion/restore witnesses across
   bounded test files, preserving every case, assertion, digest and coverage/timeout
   gate. Guard complete, unique partition membership (#2).
@@ -52,8 +66,8 @@
 
 - Add private challenge mastery projection for distinct profile, clean and shared
   co-op clears, with bounded canonical facts, monotonic merges and duplicate/restore
-  idempotency. Retain host authority and account transactions; the implementation
-  remains excluded from public bundles (#2).
+  idempotency. Retain host authority, account transactions and pending bank/streak
+  objectives; the implementation remains excluded from public bundles (#2).
 
 - Add private Prism endless room grammar with four alternating mechanics,
   bounded tiers, strict restorable recipes, caller-owned randomness and bounded
@@ -119,3 +133,6 @@
   CD route, pending operator credential authorization and permanent OIDC handover.
 - Establish schema-baseline governance, public legal templates and the tracked
   lazy catalogue/content design, with all games explicitly unqualified (#1).
+
+[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.0

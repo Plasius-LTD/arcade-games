@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@plasius/arcade-games",
+  "repository": "Plasius-LTD/arcade-games",
+  "reservations": [
+    {
+      "version": "0.1.0",
+      "reason": "npm-staged-registration",
+      "stageId": "cc72e0df-23fc-4611-a964-765954ccefad",
+      "sourceCommit": "a8ef00e6bf42d89fb55ebbd7429cc506ed807c76",
+      "workflowRunId": 46673652029,
+      "workflowRunAttempt": 1,
+      "artifactId": 15502429588,
+      "sha256": "2d38bc0cdbadf090429dca48637821d444522bc0b66d6b1486e5ac046b9823f0"
+    }
+  ]
+}

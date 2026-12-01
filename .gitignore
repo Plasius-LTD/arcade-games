@@ -29,3 +29,5 @@ output/
 **/certs/**/*.key
 **/certs/**/*.p8
 .first-publication-lcov.info
+
+/.version-reservations-lcov.info
