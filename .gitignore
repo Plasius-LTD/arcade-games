@@ -1,6 +1,11 @@
 node_modules/
 dist/
 coverage/
+.vitest/
+coverage-shard/
+coverage-shards/
+coverage-discovery.json
+coverage-merged.json
 output/
 .playwright-cli/
 .privacy-lcov.info
