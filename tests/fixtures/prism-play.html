@@ -33,7 +33,9 @@
     <label>Session <select id="mode"><option value="tutorial">Six-lesson tutorial</option><option value="campaign">Thirty-board campaign</option><option value="endless">Seeded endless rooms</option></select></label>
     <label>Difficulty <select id="profile"><option value="accessible">Accessible</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select></label>
     <button id="new">New session</button><button id="resume" disabled>Resume</button><button id="pause" disabled>Pause</button>
+    <button id="sound" aria-pressed="false" aria-describedby="sound-status">Sound</button>
   </div>
+  <p id="sound-status" role="status">Sound off.</p>
   <p id="announcement" role="status" aria-live="polite">Preparing the chamber…</p>
   <p id="lesson"></p>
   <div id="hud" aria-label="Session progress"><span id="board">Board —</span><span id="score">Score 0</span><span id="lives">Lives —</span><span id="phase">Preparing</span></div>
@@ -44,12 +46,13 @@
     <button data-x="0" data-y="1" disabled>Move up</button><button data-x="0" data-y="-1" disabled>Move down</button>
   </div>
   <details><summary>Playtest diagnostics</summary><pre id="diagnostics"></pre></details>
-  <p class="note">This local session has no account saves, online play or audio. Starting a new session discards the current run.</p>
+  <p class="note">Sound is optional. This local session has no account saves or online play. Starting a new session discards the current run.</p>
 </main>
 <script type="module">
 import { createGameRuntime } from '@plasius/game-runtime';
 import { createBrowserGameControls, createBrowserGameLoop } from '@plasius/game-runtime/browser';
 import { createGameSceneAdapter } from '@plasius/gpu-shared/game-scene';
+import { createGeneratedGameCuePlayer } from '@plasius/game-audio-web';
 import { createPrismInputMapper } from '/src/games/prism/controls.ts';
 import { createPrismSessionRules } from '/src/games/prism/session.ts';
 import { createPrismPresentation } from '/src/games/prism/presentation.ts';
@@ -67,6 +70,48 @@ const lessons = {
 };
 let runtime, rules, loop, adapter, projection, sceneAbort, sceneKey;
 let generation = 0, disposed = false, preparing = false, failed = false;
+// This is a local development fixture; production must evaluate the remote audio flag.
+const sound = createGeneratedGameCuePlayer({ featureEnabled: true, muted: true, maximumVoices: 4, volume: 0.2 });
+let soundMuted = true, soundReady = false, soundPending = false, soundGeneration = 0, soundTimer;
+function soundStatus(message) {
+  if (disposed) return;
+  find('sound').setAttribute('aria-pressed', String(!soundMuted));
+  find('sound-status').textContent = message;
+}
+function stopSound() { try { sound.stopAll(); } catch { /* Optional sound cannot break game cleanup. */ } }
+function muteSound(message = 'Sound off.') {
+  soundGeneration++; soundMuted = true; soundReady = false; clearTimeout(soundTimer);
+  try { sound.setMuted(true); } catch { /* Preserve visual play if an audio backend fails. */ }
+  stopSound(); soundStatus(message);
+}
+async function enableSound() {
+  if (disposed || soundPending) return;
+  if (navigator.userActivation?.isActive !== true) {
+    muteSound('Choose Sound with a browser gesture to enable it.'); return;
+  }
+  const current = ++soundGeneration;
+  soundMuted = false; soundReady = false; soundPending = true; soundStatus('Enabling sound…');
+  soundTimer = setTimeout(() => {
+    if (!disposed && current === soundGeneration) muteSound('Sound unavailable. Visual play continues.');
+  }, 2000);
+  try {
+    sound.setMuted(false);
+    const result = await sound.activate(true);
+    if (disposed || current !== soundGeneration) return;
+    if (result.status === 'ready') { soundReady = true; soundStatus('Sound on.'); }
+    else muteSound('Sound unavailable. Visual play continues.');
+  } catch {
+    if (!disposed && current === soundGeneration) muteSound('Sound unavailable. Visual play continues.');
+  } finally { soundPending = false; clearTimeout(soundTimer); }
+}
+function audio(_previous, current) {
+  if (disposed || failed || preparing || soundMuted || !soundReady || !current.state.feedback.cue) return;
+  try {
+    const result = sound.play(current.state.feedback.cue);
+    if (!['played', 'dropped-limit'].includes(result.status)) muteSound('Sound unavailable. Visual play continues.');
+  } catch { muteSound('Sound unavailable. Visual play continues.'); }
+}
+soundStatus('Sound off.');
 const announce = message => { if (find('announcement').textContent !== message) find('announcement').textContent = message; };
 const dimensions = () => {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -95,13 +140,13 @@ function update() {
 function fail() {
   if (disposed || failed) return;
   failed = true; preparing = false; generation++;
-  loop?.stop(); controls.clear(); sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
+  loop?.stop(); stopSound(); controls.clear(); sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
   announce('The 3D chamber could not continue. Your local run is paused. Start a new session to try again.'); update();
 }
 async function prepareScene(board, key) {
   // Invalidate callbacks before aborting: disposal may report synchronously.
   const current = ++generation, abort = new AbortController();
-  loop.stop(); controls.clear(); preparing = true;
+  loop.stop(); stopSound(); controls.clear(); preparing = true;
   sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
   sceneAbort = abort; sceneKey = key;
   announce('Preparing the next chamber…'); update();
@@ -138,7 +183,7 @@ function render(snapshot) {
   } catch { fail(); }
 }
 function newSession() {
-  generation++; sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
+  generation++; stopSound(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
   adapter = projection = sceneKey = undefined; preparing = failed = false;
   const profile = find('profile').value;
   rules = createPrismSessionRules({ mode: find('mode').value, profile, slots: ['local'] });
@@ -147,10 +192,10 @@ function newSession() {
     sampleInput: ({ tick, players }) => {
       const sample = controls.sample(), state = runtime.snapshot().state;
       return players.map(player => map(sample, player, tick, state.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null));
-    }, render,
+    }, render, audio,
   } });
   loop = createBrowserGameLoop(runtime, { window, document,
-    onSuspend: () => { controls.clear(); if (!failed && !preparing) announce('Paused. Choose Resume to continue.'); update(); },
+    onSuspend: () => { stopSound(); controls.clear(); if (!failed && !preparing) announce('Paused. Choose Resume to continue.'); update(); },
     onError: fail,
   });
   loop.stop(); render(runtime.snapshot());
@@ -160,10 +205,15 @@ function newSession() {
 find('new').onclick = newSession;
 find('resume').onclick = () => {
   if (disposed || preparing || failed) return;
+  if (!soundMuted) void enableSound();
   try { controls.clear(); canvas.focus({ preventScroll: true }); loop.start(); announce('Playing. Use Launch when your ball is ready.'); update(); }
   catch { fail(); }
 };
 find('pause').onclick = () => loop.stop();
+find('sound').onclick = () => {
+  if (disposed) return;
+  if (soundMuted) void enableSound(); else muteSound();
+};
 for (const [id, bits] of [['launch', 1], ['continue', 2], ['retry', 4]]) find(id).onclick = () => controls.pulse(bits);
 for (const button of directions) button.onclick = () => controls.nudge(Number(button.dataset.x), Number(button.dataset.y));
 const observer = new ResizeObserver(() => {
@@ -171,7 +221,9 @@ const observer = new ResizeObserver(() => {
 });
 observer.observe(canvas);
 window.addEventListener('pagehide', () => {
-  disposed = true; generation++; observer.disconnect(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); controls.dispose(); adapter?.destroy();
+  disposed = true; generation++; muteSound();
+  void sound.dispose().catch(() => {});
+  observer.disconnect(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); controls.dispose(); adapter?.destroy();
 }, { once: true });
 newSession();
 </script></body></html>

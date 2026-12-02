@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Connect private Prism browser sound through released runtime/audio ports, with
+  explicit activation, a muted default, four-voice bound, lifecycle cleanup and
+  visual fallback. Preserve each simulation-step cue and reject stale activation
+  without replaying rendered/restored feedback. Public integration and human
+  audio/device qualification remain required (#2).
+
 - Add private continuous Prism browser play using the published game-runtime
   0.2.0 controls and animation, a strict stateless paddle-intention mapper and
   the existing native scene adapter. Include semantic controls, explicit resume,
