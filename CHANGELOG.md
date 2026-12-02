@@ -2,6 +2,41 @@
 
 ## [Unreleased]
 
+- Add private continuous Prism browser play using the published game-runtime
+  0.2.0 controls and animation, a strict stateless paddle-intention mapper and
+  the existing native scene adapter. Include semantic controls, explicit resume,
+  cancelled-input stability and generation-bound scene setup. Preserve the
+  public package boundary and all game qualification requirements (#2).
+
+- Add private Prism terminal-result projection using released runtime and
+  multiplayer contracts, deriving shared scores from actual session state,
+  isolating campaign-start/endless metrics, binding committed room identity and
+  forfeiting departed members. Keep ranking policy and atomic commitment with
+  the authority/host and retain public exclusion (#2).
+
+- Bind private Prism tutorial, campaign and endless sessions to published Plasius
+  runtime 0.1.0 inputs, clock, entropy and checkpoints, with real multiplayer
+  0.1.0 admission tests. Preserve explicit transitions, recipe-stable retries,
+  content-derived score and public exclusion pending host/qualification (#2).
+
+- Add bounded rule events, a controlled-bank trace and the seventh challenge
+  mastery objective in private progress format 1.1.0. Preserve ordinary rule
+  trajectories and require host-authenticated state/trace checkpoints (#2).
+- Project private rule feedback to released Plasius audio cue IDs and bounded
+  visual translation messages, with polite announcements reserved for important
+  transitions. Host playback, accessibility and rights qualification remain
+  required; no private game code becomes public (#2).
+
+- Add private five-challenge clean-streak mastery with distinct challenge and
+  difficulty/roster partitions, reset on drains/loss/abandonment, bounded earned
+  best and exact duplicate/restore handling. Host authority and public game
+  qualification remain required (#2).
+
+- Add private challenge mastery projection for distinct profile, clean and shared
+  co-op clears, with bounded canonical facts, monotonic merges and duplicate/restore
+  idempotency. Retain host authority and account transactions; the implementation
+  remains excluded from public bundles (#2).
+
 ## [0.1.1] - 2026-12-01
 
 - Reject build-metadata aliases of reserved versions using npm’s canonical registry identity (#59).

@@ -12,10 +12,11 @@ lesson progression and human/device evaluation remain with the released host.
 The lessons do not count toward thirty campaign challenges and are not shipped
 through public entries before integration and qualification.
 
-The three arcade packages await first publication and the site awaits the
-published dependency replacement under site #2539. Rules development can proceed
-using released schema and physics without importing an unpublished runtime or
-claiming that a catalogue entry is playable.
+Rules development began while the three arcade packages awaited first
+publication. Runtime and multiplayer 0.1.0 are now published with verified
+main/cd.yml provenance. Private session integration uses those exact releases;
+the arcade catalogue publication and public game qualification remain separate
+obligations. A catalogue entry never establishes playability.
 
 Keep the single-stage rules in `src/games/prism/rules.ts`, absent from all public
 entry imports. `@plasius/gpu-physics@0.1.19` is a development dependency while
@@ -110,5 +111,80 @@ applied to current progress. No elapsed time, database, ledger or shared
 achievement framework is added. The existing player-system achievement read
 model can display curated results later; it does not own these game rules.
 Shape-valid input remains untrusted unless the host authenticates its origin and
-commits against current account state. Public inclusion, bank/streak objectives
-and human/device qualification remain pending.
+commits against current account state. Public inclusion, account integration and human/device qualification remain pending.
+
+The separate clean-streak projection follows the same boundary: five distinct
+no-drain authored clears in one profile/player-count partition, with bounded
+recent history and monotonic best. The host supplies contiguous attempt ordinals
+and atomically applies all ended or abandoned attempts to current account state.
+Exact last receipts are idempotent even when JSON property order changes; old,
+gapped and conflicting receipts fail. A reset cannot revoke an earned best.
+The projection adds no ledger, sequence allocator, storage or simulation clock,
+and cannot authenticate a client-supplied history. Actual rule validation and
+public-bundle exclusion are tested; playable host integration remains required.
+
+The bounded eventful rule advance shares the ordinary simulation. A game-owned
+bank trace consumes its ordered facts and binds stage/profile/roster/tick to the
+core checkpoint. Only a controlled paddle return, side-wall bank and first target
+damage earns credit; intervening contacts reset the shot. Private mastery format
+1.1.0 adds a required bank-clear fact. The future host must authenticate history
+and atomically persist trace, core state and current progress together.
+
+Sound/semantic projection also consumes those same bounded facts. Reuse the
+published game-audio-web 0.1.14 generated cue contract; do not add an audio engine.
+The pure projection emits one cue and at most six aggregate translation messages,
+without retaining object IDs, state or a queue. The host owns activation, mute,
+pause/disposal, remote `game.audio.foundation.enabled` evaluation and semantic
+presentation. Frequent contact messages are not live-region announcements.
+The audio dependency remains development-only until reviewed public integration.
+
+The private session adapter implements the released runtime `GameRules` contract
+instead of adding a game clock, input queue, random generator or save format.
+Schema composition reuses the core, trace and recipe shapes; existing parsers
+still enforce cross-field content binding. A single derived board cache is
+bounded and contains no session progress. Restoring state reconstructs content
+without consuming entropy. Feedback is bounded to the latest step and is cleared
+on silent terminal steps, avoiding repeated cues.
+
+Game-owned mode progression uses a fresh leader-only Continue/Retry edge. Retry
+is restricted to lost boards, preserves the room recipe and clears attempt facts.
+Continuing an earned clear advances exactly one board; terminal campaign/tutorial
+and the bounded final endless room freeze. New boards disarm held launch input
+until release. Score is derived from the finite content sequence and parsed
+target health; no client cumulative score is admitted. Recent endless keys must
+match their round family/tier and the current recipe.
+
+Runtime 0.1.0 owns pending input, pause and atomic checkpoint rollback. The real
+multiplayer 0.1.0 authority fixture verifies authenticated slot binding and live
+disable/fencing without introducing a parallel authority. Both packages remain
+development-only until public integration. Strict shape validation does not
+authenticate earned history; host account transactions, transport, presentation
+and rights/device/human qualification remain required. Public exports, pending
+rights/content records and disabled rollout controls are unchanged.
+
+The private terminal-result adapter reuses the session inspector and released
+multiplayer result contract. Campaign/endless final clears and exhausted lives
+produce shared points; tutorials and inter-board summaries do not finalize.
+Campaign-start and endless metrics remain distinct. The adapter binds exact
+game/version/profile/roster/solo-or-co-op configuration to a host-owned synchronous
+committed-room view and its initial room/epoch. Unsupported gameplay assistance
+fails closed. Current departed members forfeit without score; no subject,
+connection identity or alias enters the game outcome.
+
+Released authority independently checks its live room and eligibility, prepares
+one immutable result candidate and stops the runtime. A stale host view that
+misclassifies a departed member is rejected there. The game adapter owns no
+authority, room cache, clock, transport, rank permission or result store. Host
+atomic room/result/outbox commitment and all public qualification remain pending.
+
+The private continuous browser fixture consumes verified public game-runtime
+0.2.0 controls, input sampling and the single animation driver. A pure game-owned
+mapper applies profile geometry and neutral-input semantics; it adds no browser
+listeners, queue, timer or mutable target. Actual fixed ticks determine movement
+and runtime identity determines admission. The fixture composes the existing
+session and presentation with native gpu-shared resources, cancels stale board
+setup, and requires explicit local resume after suspension. Its fixed-aspect
+canvas resizes through the scene adapter without changing game state.
+The fixture has no account/online authority, cloud progress or audio. It remains
+development-only and excluded from the exact public inventory; physical-device,
+accessibility, rights and human-depth qualification are still required.

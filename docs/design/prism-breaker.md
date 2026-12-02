@@ -108,6 +108,95 @@ boundary when adding exports. ADR 0001 governs this package separation.
 
 ## Spatial playfield and input
 
+### Private released-runtime session integration
+
+Runtime 0.1.0 and multiplayer 0.1.0 are now public through approved CD. Their
+registry signatures/attestations, exact main provenance, tarball integrity and
+all five dual-module entries were verified. Consume those exact public versions
+as development dependencies for private integration; do not consume the pending
+browser-control candidate or export an unqualified engine.
+
+Add game-owned `GameRules` for a complete tutorial, campaign or endless session.
+The released runtime alone owns fixed ticks, input ordering, seeded randomness,
+pause/resume and atomic checkpoints. Session state binds mode, starting challenge,
+profile and ordered one/two-slot roster. Embed strictly validated rule state,
+bank trace, bounded latest visual/audio feedback, button-edge latches and bounded
+series progress. Reuse the private state/trace field shapes with Schema rather
+than duplicating their definitions. These nested shapes still pass their existing
+cross-field parsers; validation does not authenticate client history.
+
+Campaign and tutorial start with their first selected authored board. Endless
+creates its first recipe only inside a runtime step, drawing exclusively from
+`context.random`; subsequent rooms retain the last four recipe keys. Checkpoints
+preserve recipe, history, bank trace and the runtime's random state together.
+Retry reconstructs the same room without another draw. Completion requires a
+fresh explicit Continue action; a held button cannot skip boards or launch the
+next ball. Only the first ordered slot controls Continue/Retry in co-op. Launch
+remains an ordinary per-slot action. Missing input is neutral.
+
+Use launch bit 1, Continue bit 2 and Retry bit 4 in the existing runtime intention
+envelope. A game-owned parser rejects unused axes/buttons before enqueue or
+authority admission. Do not add another input queue or clock. Completed/failed
+boards remain inspectable until an admitted transition; the final campaign or
+tutorial board ends the session. Endless remains bounded by the existing recipe
+round cap. Derive challenge/tutorial score from completed content, add an endless
+score only once per clear, and keep public rank eligibility in host policy.
+
+Define tests before source: real released-runtime stepping and completion parity;
+single/multiple frame grouping; strict nested state/options/input rejection;
+pause/dispose and missing-input behavior; current board, bank trace, pending
+commands and seeded endless selection restored atomically; explicit transition
+edges, co-op leader binding, retry without score/entropy duplication; all authored
+and tutorial sequence boundaries; finite endless progression and recent-history
+bounds; no replayed feedback on terminal ticks; detached projections and private
+bundle exclusion. Exercise the released multiplayer authority against the same
+runtime with authenticated fixture bindings, including denial of wrong slots and
+untrusted score data. No network/storage/authority implementation is duplicated.
+
+The site still owns translated controls, renderer/audio lifecycle, authenticated
+cloud saves/results, capabilities and rollout. Ordinary OIDC browser release,
+host infrastructure, rights and human/device/depth qualification remain required.
+This private session increment does not grant public admission.
+
+### Private authoritative terminal-result adapter
+
+Reuse released multiplayer 0.1.0 result preparation and runtime 0.1.0 snapshots.
+Add a game-owned adapter for campaign/endless solo or two-slot co-op; tutorials
+remain local learning and cannot create ranked terminal outcomes. Bind the
+factory to a host-supplied synchronous view of its committed active room, checking
+game/rules/content, profile, roster, player count and solo/co-op mode against the
+strict session configuration. Gameplay assistance is currently unsupported and
+must be empty; accessible difficulty is an implemented profile. Do not create a
+room store, authorization policy, clock or result transaction in this package.
+
+Only final campaign completion, the bounded final endless room, or exhausted
+lives produces an outcome. Ready, playing, preparing and inter-board summaries
+return null. Read the actual runtime snapshot, require a safe nonnegative tick
+that is not before the current board tick, and derive shared team points with the
+existing strict session inspector. No client cumulative score or outcome field
+is accepted. Pin distinct metric identities for campaign starting challenge and
+endless play; room partitioning retains profile, player mode and exact versions.
+
+At terminal evaluation, read the current committed room through the injected
+host port and reject a foreign room, epoch, configuration or roster. A member
+who has left receives a forfeited outcome without points; each remaining member
+receives the same shared score. Released authority still checks its own current
+room, creates the immutable candidate, applies live ranking eligibility, fences
+and pauses simulation, and rejects client finalisation arguments. The site must
+atomically commit room/result/outbox and use the existing replay classifier.
+Parsing and a pure outcome are not proof of earned history or authorization.
+
+Define tests before implementation: live/nonterminal rejection; all campaign
+start metrics; terminal win/loss and bounded endless score; malformed snapshot
+and foreign room/profile/version/roster/assistance; detached output and mutated
+caller options; current departures and no private identity output. Exercise a
+real controlled final authored co-op board through released runtime/authority,
+then immutable duplicate candidate, forged client fields, departure, live
+eligibility, revoked controls and stale/fenced room cases. Structural terminal
+fixtures test boundaries only and must not be described as play evidence.
+Preserve every existing completion witness, full coverage and the private public
+bundle boundary. Cloud integration and human/device/rights qualification remain.
+
 Use world coordinates X horizontal, Y vertical and Z into the chamber. Initial
 arena bounds are X ±7, Y ±5, Z -13 to +14. A paddle moves in X/Y at Z -10;
 targets and barriers occupy distinct X/Y/Z volumes ahead of it. A ball can hit
@@ -329,16 +418,17 @@ Prism terminal-state parser. Do not add storage, a ledger, clock, authentication
 an achievement framework or a dependency on an unpublished package.
 
 Keep at most one record for each of 30 challenge IDs, three profiles and solo or
-co-op (180 records). Each record contains only the bound identity, no-drain flag
-and two-player contribution flag. Canonical records are detached, strictly
+co-op (180 records). Each record contains only the bound identity, no-drain flag,
+two-player contribution flag and controlled-bank clear flag. Canonical records are detached, strictly
 validated and sorted. Repeated completion merges these flags monotonically;
 duplicate terminal projection or JSON restore produces no new unlock. A worse
 attempt cannot erase a better result. Unknown/tutorial/endless stages, malformed
 records and non-complete rule states cannot grant challenge mastery.
 
-Define six goals: all 30 challenges in each of the three profiles; all 30 without
+Define seven goals: all 30 challenges in each of the three profiles; all 30 without
 a drain in any profile; all 30 in co-op with both paddles contributing; and all
-90 challenge/profile pairs. Solo/co-op records for the same challenge/profile
+90 challenge/profile pairs; plus five distinct challenges cleared with at least
+one controlled bank hit. Solo/co-op records for the same challenge/profile
 count once for profile goals. Goals carry stable instruction keys, finite current
 and target counts, and return fresh data for the future host presentation.
 
@@ -352,10 +442,45 @@ advance a goal because these rules contain no timer or duration counter.
 This is a projection from host-trusted outcomes, not authentication of their
 history. The host must apply it to its current progress within its existing
 conditional/idempotent transaction boundary, never to client-submitted progress
-or a restored local copy. Separate bank-shot and consecutive-clear goals need
-additional rule/sequence evidence; they remain required follow-up work. Account
+or a restored local copy. Controlled banks use the event-derived trace specified
+below; the consecutive-clear projection is defined below. Account
 achievement delivery, playable host integration and human/device qualification
 remain pending, with public entries and rollout flags unchanged.
+
+### Private clean-streak projection, 25 November
+
+Add a separate bounded game-owned projection for five consecutive, distinct
+authored challenges completed without a drain, in one profile and player-count
+partition. A repeated challenge or changed partition starts a new streak of one;
+a drained clear, loss or abandoned attempt resets the active streak. Keep the
+best count capped at five, so later failure cannot erase an earned objective.
+The future host supplies monotonically contiguous attempt ordinals from its
+current account state and applies every ended or abandoned attempt atomically.
+This module provides no counter service, account store, clock or authority.
+
+Store only the five most recent challenge IDs, best count and last bounded
+receipt. Bind each receipt to the existing strict challenge/rule parser, profile,
+roster count, terminal or explicitly abandoned phase, tick and drain count.
+Require contiguous ordinals; an exact last receipt is idempotent after JSON
+restore, while old, skipped or conflicting receipts fail. Shape validation is
+not evidence of play history; clients cannot supply authoritative progress.
+The stable `clean-streak` objective unlocks only when the best count first reaches
+five. Idle/ready states cannot count as completed stages.
+
+Tests precede implementation: empty/partial/complete progress, distinct-stage
+and partition rules, drain/loss/abandon reset, capped monotonic best, exact repeat
+and restore, old/gapped/conflicting receipt rejection, malformed bounded state,
+detached parsing, actual rule completion and private public-bundle exclusion.
+Keep all existing completion witnesses. Bank-shot evidence, runtime/host/account
+integration and human/device/rights qualification remain separate requirements.
+
+The implementation passes 1,044 Vitest tests plus 24 privacy checks, full coverage,
+types, lint, builds and the unchanged 153-path package policy. The new streak
+module has 26/26 lines, 5/5 functions and 54/54 branches covered. Requirement
+tests first failed on the absent module; additional restored-key-order and
+impossible receipt tests failed before their fixes. Existing rule/content/input
+witnesses remain unchanged. These checks do not qualify host integration or
+human play duration.
 
 ### Private endless room grammar, 24 November
 
@@ -421,6 +546,82 @@ decisions. No estimated duration or automated soak proves ten hours. Retain
 independent depth/variety review before the title's qualification can pass.
 
 ## State, authority and presentation
+
+### Bounded rule events for feedback and banks, 25 November
+
+Expose an additional private `stepWithEvents` result from the existing single
+rule advance. Preserve ordinary `step`, every state byte, trajectory, score and
+completion digest. The opt-in result owns a fresh event array: launch, actual
+paddle return/side contact, reflected wall axis or barrier, damaged target with
+remaining health and newly opened relays, drain with remaining lives, and stage
+completion. Emit in collision order, at most eight contact events plus launch
+and completion; already-damaged targets cannot emit another damage event in the
+same tick. Terminal repeats emit nothing. No callback, clock, queue, I/O or
+second simulation is introduced; event arrays cannot mutate authored geometry.
+
+Tests precede source: normal/eventful state equality, bounded event ordering,
+five walls and separating contacts, paddle-face/side and co-op identity,
+armour/relay/double-contact behavior, barrier/gate contacts, drain/loss, terminal
+idempotency, detached event payloads and actual initial-state completion with
+exact JSON restore. Maintain all existing witness digests and bundle exclusion.
+
+These events will feed game-owned bank-shot facts and semantic feedback through
+the future released-runtime adapter. Reuse verified public game-audio-web 0.1.14
+for the original bounded oscillator cues; the game must not create another audio
+engine. Its CD 44991118028, immutable commit
+`6fcb55de0b33a673ca9bd7717cedc5f60d00c4a7`, tarball integrity, 20-file inventory
+and protected-main provenance were checked. The host owns remote audio flags,
+trusted activation, mute, pause/disposal and translated visual equivalents.
+Neither this event increment nor available audio infrastructure establishes
+rights approval, host/device qualification or public game admission.
+
+### Controlled bank trace and mastery
+
+Build a bounded trace from those ordered real rule events, without changing the
+core state format or simulating a second trajectory. Only a front paddle return
+arms a shot. A subsequent X/Y side-wall reflection banks it; the first damaged
+target then earns one bank hit. A target, barrier, rear wall, paddle-side contact,
+drain, launch or completion ends that shot. Repeated wall contacts cannot earn
+extra credit. Preserve the trace with the core state in future runtime
+checkpoints; bind stage, profile, ordered roster and tick and strictly reject
+inconsistent counters/flags. Hits cannot exceed target hits or paddle returns.
+Ready/terminal traces cannot remain armed. Shape validation remains separate
+from host authority over the actual played history.
+
+Feed a validated terminal trace into challenge mastery, requiring at least one
+bank hit before setting its monotonic bank-clear fact. Five distinct challenge
+IDs unlock `bank-circuit`; other profiles/modes or duplicate/restore projection
+cannot inflate that count. This private unreleased mastery record becomes
+version 1.1.0 to make its new required boolean explicit; reject old private 1.0.0
+records rather than silently inventing historical bank credit. No public save
+format has been released or consumed. The six earlier objective definitions stay
+unchanged, and the separate clean streak remains unchanged.
+
+Requirements before source: actual paddle/side-wall/target order, resets on each
+intervening contact, capped counters, strict binding/malformed rejection,
+detached data, terminal/restore idempotency, ordinary-core state parity, genuine
+controlled full-stage completion and monotonic distinct challenge mastery.
+Keep every previous physics/input/completion witness and public exclusion.
+
+### Sound and semantic feedback projection
+
+Map only the internally generated bounded rule events to one highest-priority
+Plasius generated cue and at most six aggregated visual messages per tick.
+Completion outranks life loss, then target damage, then bounce/launch; never play
+every collision as a separate voice. Count target damage/clears, newly opened
+relays, paddle returns and other bounces without exposing object IDs as prose.
+Every audible cue has a translation-key visual equivalent. Mark only completion,
+life loss and relay opening as polite announcements; frequent contacts remain
+visual details to avoid flooding screen readers. The host owns translation,
+announcement presentation, activation/mute/pause/disposal and remote audio flags.
+This pure projection creates no audio context, timer, listener or network call.
+
+Use the released game-audio-web 0.1.14 cue-ID type as a private development
+dependency. Tests precede source: real event mapping, deterministic priority and
+aggregation, terminal silence, detached messages, bounded input/output, no rule
+mutation, no object-ID prose, and valid cue IDs against the released package.
+Retain source/package exclusion and complete dependency-removal checks. Actual
+host playback, translations and device/audio/a11y qualification remain required.
 
 ### Private scene projection, 22 November
 

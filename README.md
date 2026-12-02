@@ -40,8 +40,8 @@ workers schedule all 756 completion/restore cases independently. An inventory
 regression guards exactly-once membership; coverage and timeout gates are unchanged.
 Both paddles contribute in co-op. These are automated headless trajectories, not
 human fairness, touch usability or play-depth evidence. The private tutorial,
-endless rooms and scene projector are described below; released-runtime host
-integration and qualification remain required. Candidate geometry is excluded
+endless rooms and scene projector are described below; public host integration
+and qualification remain required. Candidate geometry is excluded
 from public entries and packed artifacts.
 
 `src/games/prism/presentation.ts` privately projects admitted rule state into the
@@ -54,6 +54,18 @@ Released gpu-shared 1.11.2 and gpu-renderer 0.2.69 remain development dependenci
 until public host integration. See the [native smoke procedure and limits](docs/design/prism-scene-validation.md).
 Browser snapshots are not touch/phone, accessibility or ten-hour qualification.
 
+The private `src/games/prism/results.ts` adapter derives terminal campaign/endless
+team points from the released runtime's strict session snapshot and a synchronous
+host view of the committed room. It binds room/epoch, versions, profile and roster,
+separates campaign starting challenges from endless ranking metrics, and forfeits
+departed members without points. Tutorials and inter-board summaries cannot
+finalize. The released multiplayer authority retains live eligibility, fencing
+and one immutable result candidate; the site still owns atomic room/result/outbox
+commitment. A controlled final-board co-op trajectory verifies the real runtime
+and authority path, including duplicate-candidate stability. This is private
+integration evidence, not a published engine, cloud result service or game
+qualification. No player-supplied score or account identity enters an outcome.
+
 The private `src/games/prism/endless.ts` composes bounded original bank, shutter,
 relay-vault and current rooms. Three capped tiers, two formations and X/Y
 reflections yield 96 finite geometry combinations. Strict recipes reconstruct
@@ -62,17 +74,78 @@ randomness, avoids the last four recipe keys, and uses a known admitted fallback
 after four draws. It adds no PRNG, clock or checkpoint store. Real-rule tests
 exercise every combination in all profiles and solo/co-op, including mid-play
 restore; these are automated regression checks, not human depth or fairness
-evidence. Runtime seed checkpoints, mastery, host progression and qualification
-remain required before public game integration. Public entries exclude this code.
+evidence. The private session adapter below now binds recipes to runtime seed
+checkpoints. Account progression and qualification remain required before public
+game integration. Public entries exclude this code.
 
-The private `src/games/prism/mastery.ts` projects six challenge objectives from
+`src/games/prism/session.ts` privately implements the published game-runtime
+0.2.0 `GameRules` contract for tutorial, campaign and endless play. The shared
+runtime remains the only owner of timing, queued intentions, seeded randomness,
+pause and checkpoints. State binds the selected mode/profile/slots, current
+board, bank trace, transition edges and bounded latest feedback. Campaign can
+start at a chosen challenge; it credits only boards cleared in that session.
+Continue (button bit 2) and Retry (bit 4) require a fresh press from the first
+sorted slot. Launch uses bit 1; a new board requires release before another
+serve. Retries preserve the endless recipe without consuming entropy; scores
+derive from authored content and current target health rather than a supplied
+accumulator. Terminal summaries remain until an explicit action.
+
+Tests exercise actual board completion through the released runtime, atomic
+checkpoint restore, complete sequence boundaries, held-button protection,
+bounded recent rooms, final limits and real multiplayer 0.1.0 slot admission.
+The two packages are exact development dependencies while this module is absent
+from all public bundles. Parsing validates structure, not earned history or
+account ownership. The production host, cloud progress/online transport, browser
+audio integration and human/device/rights qualification remain
+required; these tests are not public-play or ten-hour evidence.
+
+The [private browser playtest](docs/design/prism-browser-playtest.md) composes
+that session with released runtime 0.2.0 browser controls and animation, and the
+existing native scene adapter. `src/games/prism/controls.ts` maps normalized
+touch targets or focused directions to the actual profile-sized paddle, retaining
+its current position after cancellation. It owns no listener, clock or input queue.
+Serve `tests/fixtures/prism-play.html` with the installed Vite development server:
+`node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4175`.
+Open `/tests/fixtures/prism-play.html`, choose a mode/profile and New session,
+then Resume and Launch. Use the labelled direction buttons or focused arrow/WASD
+keys as alternatives to dragging. The fixture pauses on focus loss and during
+board setup, requires explicit resume, and preserves state through canvas resize.
+It has no account saves, online authority or audio and is excluded from all public
+entries. Its native browser checks are development evidence only.
+
+The private `src/games/prism/mastery.ts` projects seven challenge objectives from
 host-trusted completions: each profile's campaign, clean clears, shared co-op
-clears and all challenge/profile pairs. Strict canonical facts are bounded to
+clears, all challenge/profile pairs and five distinct controlled-bank clears.
+Private progress format 1.1.0 adds the required bank-clear fact. Strict canonical facts are bounded to
 180 records; repeated or worse outcomes cannot repeat an unlock or reduce earned
 progress. The module has no storage or timer. The future host must authenticate
 outcomes and apply the projection to current account state transactionally.
-Bank-shot and consecutive-clear goals, account award integration and human
-qualification remain pending. Public entries exclude this private module.
+Account award integration and human qualification remain pending. Public entries exclude this private module.
+
+The private `src/games/prism/streak.ts` adds a five-distinct-challenge clean-clear
+objective. Repeated challenges or changed profile/player count restart the active
+streak; drained clears, losses and abandoned attempts reset it. Earned best stays
+bounded and monotonic. Host-issued contiguous attempt ordinals bind strict rule
+outcomes, with exact-repeat/restore idempotency and rejected old, skipped or
+conflicting receipts. It adds no clock or account store. The future host must
+apply every ended/abandoned attempt to authoritative current progress atomically.
+This implementation also remains excluded from public entries and qualification.
+
+The existing rule advance also returns at most ten ordered collision/launch/loss
+facts through `stepWithEvents`; ordinary state and trajectories are unchanged.
+`src/games/prism/banks.ts` derives a bound bank trace: paddle-front return, X/Y
+wall reflection, then first target damage. Other contacts and transitions reset
+that shot. The future host must checkpoint and authenticate state and trace
+together; structural validation cannot prove a client history.
+
+`src/games/prism/feedback.ts` projects those facts to one prioritized cue ID from
+released `@plasius/game-audio-web@0.1.14` and at most six aggregated translation-key
+messages. Completion, life loss and relay openings can be announced politely;
+frequent contacts remain visual details. Every sound has a visual equivalent.
+The module creates no audio context, listener, clock or queue. Host translation,
+activation/mute/pause/disposal, remote flags and device/audio/a11y qualification
+remain required. The exact audio dependency is development-only while game
+implementation remains excluded from public entries.
 
 ## Catalogue and entry loading
 
