@@ -1,8 +1,133 @@
 # Private Prism browser playtest
 
+## Product experience correction — 2 December 2026
+
+The owner will review on an iPad, but first requires a game experience instead of
+the current technical demonstration: a gallery, one-tap entry, and a screen-filling
+game without persistent menus, dropdowns and explanatory paragraphs. Implement
+this on a new branch after recovery source ebef923; do not modify frozen PR #67.
+
+The private preview offers only the actual Prism candidate, with a prominent game
+card and Play, Learn and Endless entry choices. No other title is presented as
+playable. Play uses standard campaign defaults. The screen-filling playfield uses
+the actual viewport aspect ratio and safe areas, with a compact score/lives HUD,
+a 44px pause control and only the action relevant to the current game state.
+Touch pressing/dragging directly positions the paddle; contextual taps serve or
+advance when appropriate. Remove the keyboard-like arrow pad. Optional calibrated
+tilt/rotation uses the owning runtime package after its approved release (runtime
+#31). A single press supplies a drag-free target alternative; keyboard support
+remains independent. Tilt is opt-in, has a comfortable-pose centre action, stops
+on suspension and always yields to touch. A brief prompt belongs on the playfield;
+technical diagnostics and setup prose do not.
+
+Move instructions, difficulty, mode, optional sound and explicit local save/restore
+behind the native pause dialog. Opening it pauses and clears input/sound. Native
+dialog semantics own focus containment. Resume/Escape restores canvas focus;
+returning to the gallery pauses without deleting the retained checkpoint. Selecting
+a new mode is explicit and preserves manual save semantics. Screen filling works
+without requiring browser fullscreen or orientation locking; never disable zoom.
+
+One tap on an entry starts the selected session after scene preparation; do not
+require separate New session, Resume and Launch setup clicks. Launch remains the
+intentional serve action. Explicit pause, withdrawal, failure or page teardown
+must cancel pending start intent, so asynchronous GPU completion cannot resume a
+paused/hidden game. Preserve all sound/recovery/scene regressions, including late
+callbacks and exact restores. No game rule, title clearance, public export or
+production flag is changed by this presentation work.
+
+Carry current running-play intent into the first generated Endless chamber as
+well as later chambers. The runtime loop only reports suspension while running;
+the host also cancels its pending scene-start intent on blur/hidden while that
+loop is already stopped. Remove these host listeners on teardown. Explicit pause
+and exit clear controls and stop sound even if the animation loop was already
+paused. These listeners own page navigation intent, not game timing or gestures.
+
+Tests precede source: gallery/play transitions, only relevant in-game controls,
+pause/resume/Escape/focus, safe return and re-entry, pending-start cancellation,
+portrait/landscape aspect sizing, manual-save preservation and teardown. Native
+browser checks must inspect the rendered gallery and unobstructed game at iPad
+landscape/portrait and a narrow phone size. They are not physical iPad or human
+depth evidence. Bring the improved build back for the owner's review first.
+
 Task arcade-games #2, Story site #2423, Feature #2391. Inherit the disabled
 `arcade.games.prism-breaker.enabled` control and the existing qualified-batch
 admission policy. This development fixture grants no production admission.
+
+## Native control integration
+
+Runtime #31 is released and independently verified as 0.3.0 at
+`6cd1dd7915652f43eef45de43924395d03fb8763`. Exact-main CI 46913337596 and
+production CD 46921126845 passed. All 27 public files match a fresh exact-source
+build and the immutable CD artifact; registry signatures/attestations, exact
+main/workflow/commit/run provenance, dual module consumers and strict TypeScript
+checks pass. The archive SHA-256 is
+`4c258e469e95e99a3ab8ac4fe0da3559f834172fdfb53e764b1bb059c5eb87d6`.
+The consumer now pins that published development dependency.
+
+Enable its gestures on the
+actual playfield and remove the arrow-pad markup/styles/listeners. Extend the
+pure intention mapper with a validated optional gameplay context and sensor
+sample. A tap maps to serve only in `ready`, next chamber only in `complete`, or
+retry only in `lost`; `playing`, `preparing` and `finished` have no tap action.
+Swipes and presses remain direct normalized paddle targets. Do not generate keys.
+Unknown fields, phases, gesture values or nonfinite/out-of-range sensor axes
+remain invalid. Preserve all existing three-field sample calls and semantic bits.
+
+Direct touch overrides continuous tilt. Independently focused keyboard direction
+also remains usable. Map tilt's continuous axes through actual tick time and the
+current paddle position, so neutral tilt holds position and centring does not
+teleport the paddle. Sensor rotation is available in the shared API for other
+game-specific mappings; the first paddle mode uses its two tilt axes.
+
+Place explicit Enable tilt, Centre device and Touch only actions in pause settings.
+Permission alone is not readiness: wait for an actual reading and successful
+comfortable-pose calibration. Denied, unsupported or cancelled permission keeps
+touch usable. Pause, gallery exit, background, failure, restoration and disposal
+disable tilt and reject late permission callbacks. Internal asynchronous chamber
+preparation may retain calibrated tilt while an intentional auto-continue is
+pending; a manual pause during preparation cancels that intent and disables it.
+No raw sensor pose or permission preference enters checkpoints or diagnostics.
+Loss of calibration during active play pauses for re-centring or touch, so a
+screen rotation or invalid sensor reading cannot silently leave a moving game
+without its selected steering input. Focus interruptions cancel pending starts
+even while the animation loop is already stopped for scene preparation.
+
+Require failing mapper/controller tests first: phase-specific taps, drag/swipe
+targets, continuous tilt, touch/keyboard priority, neutral hold, malformed context,
+actual fixed-tick advance, permission/centre/fallback, pause/restore/exit/teardown,
+late permission completion and cancellation during chamber preparation. Keep all
+existing gameplay/audio/checkpoint tests and full coverage. Native checks remain
+separate from physical iPad qualification.
+
+### Native integration verification — 2 December 2026
+
+The prior controller and mapper failed the new requirements before implementation.
+The final focused run passes 152 cases across the legacy mapper, native mapping
+and actual fixture controller. The final full coverage run passes 1,282 Vitest
+cases, 24 privacy cases, 57 registration cases and 36 reservation cases. Types,
+lint, build and the exact public-package checks pass. The changed mapper is
+present in combined LCOV with 25/25 lines, 7/7 functions and 61/61 branches.
+Full dependency audit has zero findings. The candidate includes published main
+0.1.2; integrating that release changed only package version metadata and its
+pipeline-generated changelog section, preserving the tested game source.
+
+Native browser checks use actual desktop pointer events at 1366×1024, 390×844
+and 1024×1366: one gallery action enters play, tapping the playfield serves,
+drag/swipe motion positions the paddle directly, Pause focuses Resume, and
+returning restores the gallery Play action. Phone controls are at least 48 pixels
+and there is no horizontal overflow. Paused tick/ball/paddle state survives
+rotation. One-action Endless entry renders `pe-round-0-5` running without a
+second Resume. Permission without a sensor reading does not falsely report
+calibration; the visible fallback preserves touch, and switching Touch only
+restores focus to Enable tilt. No browser warning/error was observed. These are
+desktop pointer/viewport checks, not physical touch or motion-sensor qualification.
+
+The browser check caught disabled-Resume focus ordering and focus loss after
+motion permission/disable. Failing controller cases were added first; motion
+completion now moves focus only if the player has not navigated elsewhere.
+Page interruption during stopped-loop scene preparation and first Endless entry
+also have failing-first regressions. Physical iPad quality/accessibility/performance,
+human depth, rights/name review and the approved public host remain outstanding.
 
 The published and independently verified game-runtime 0.2.0 now supplies the
 browser controls and animation driver previously missing from Prism's private

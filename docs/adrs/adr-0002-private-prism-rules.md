@@ -210,3 +210,29 @@ it paused. Incompatible data, concurrent-tab conflicts and storage failure canno
 overwrite the retained checkpoint or prevent unsaved play. Teardown disposes
 both recovery resources and ignores late results. Account-bound production
 recovery remains the site's separately authenticated integration.
+
+The owner's presentation correction replaces the private setup workspace with
+a gallery leading directly to viewport-filling play. The page owns navigation,
+the minimal HUD and a native pause dialog; the released runtime still owns all
+game timing and browser input. Contextual serve/continue/retry actions remain
+available, with instructions, settings, sound and manual recovery behind pause.
+The existing scene adapter follows the real viewport aspect with dimensions
+bounded by its public limits. Browser fullscreen/orientation lock is unnecessary;
+zoom, safe areas and focus are preserved. Only an outstanding deliberate play or
+continuation action may resume after asynchronous scene preparation. Pause,
+exit, failure and teardown cancel it. The gallery contains only this private
+candidate, and neither this presentation nor the upcoming native-control
+integration establishes public admission or replaces physical-device review.
+
+The native-control increment consumes the verified public game-runtime 0.3.0
+browser entry. Generic gesture recognition, orientation permissions, calibration,
+screen-coordinate projection and sensor cleanup remain in that owning package.
+Prism validates the resulting intentions and current phase, maps taps to its
+existing serve/next/retry actions, and applies tilt through the actual fixed tick
+and current paddle. Direct touch has priority, keyboard direction remains
+independent, and rotation is validated but unused by this paddle mode. No key
+events are synthesized and no raw pose enters saves, diagnostics or network data.
+Opt-in motion controls live in pause; permission alone is not readiness. Explicit
+suspension cancels sensing and late permission callbacks. Automatic chamber
+preparation may retain calibrated control, while calibration loss during play
+pauses fairly for re-centring or touch. Unavailable motion never blocks touch.
