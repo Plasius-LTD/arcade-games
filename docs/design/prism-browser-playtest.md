@@ -103,10 +103,13 @@ separate from physical iPad qualification.
 
 The prior controller and mapper failed the new requirements before implementation.
 The final focused run passes 152 cases across the legacy mapper, native mapping
-and actual fixture controller. The full coverage run passed 1,280 Vitest cases
-before the final two focus regressions; those regressions and all controller cases
-then passed. The changed mapper is present in combined LCOV with 25/25 lines,
-7/7 functions and 61/61 branches. Full dependency audit has zero findings.
+and actual fixture controller. The final full coverage run passes 1,282 Vitest
+cases, 24 privacy cases, 57 registration cases and 36 reservation cases. Types,
+lint, build and the exact public-package checks pass. The changed mapper is
+present in combined LCOV with 25/25 lines, 7/7 functions and 61/61 branches.
+Full dependency audit has zero findings. The candidate includes published main
+0.1.2; integrating that release changed only package version metadata and its
+pipeline-generated changelog section, preserving the tested game source.
 
 Native browser checks use actual desktop pointer events at 1366×1024, 390×844
 and 1024×1366: one gallery action enters play, tapping the playfield serves,
