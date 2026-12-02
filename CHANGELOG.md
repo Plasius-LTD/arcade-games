@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
 - Add explicit local checkpoint save/restore to the private browser playtest
   using released runtime recovery, preserving incompatible/conflicting data and
   restoring the complete run paused without account or cloud-save claims (#2).
@@ -146,6 +148,7 @@
 - Establish schema-baseline governance, public legal templates and the tracked
   lazy catalogue/content design, with all games explicitly unqualified (#1).
 
-[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.2...HEAD
 [0.1.0]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.0
 [0.1.1]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.1
+[0.1.2]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.2
