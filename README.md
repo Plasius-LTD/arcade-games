@@ -100,17 +100,25 @@ human/device/rights qualification remain
 required; these tests are not public-play or ten-hour evidence.
 
 The [private browser playtest](docs/design/prism-browser-playtest.md) composes
-that session with released runtime 0.2.0 browser controls and animation, and the
+that session with released runtime 0.3.0 browser controls and animation, and the
 existing native scene adapter. `src/games/prism/controls.ts` maps normalized
-touch targets or focused directions to the actual profile-sized paddle, retaining
-its current position after cancellation. It owns no listener, clock or input queue.
+touch targets, focused directions or calibrated tilt to the actual profile-sized
+paddle, retaining its current position after cancellation. A playfield tap serves,
+continues or retries according to the current phase. It owns no listener, clock,
+sensor implementation or input queue.
 Serve `tests/fixtures/prism-play.html` with the installed Vite development server:
 `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4175`.
-Open `/tests/fixtures/prism-play.html`, choose a mode/profile and New session,
-then Resume and Launch. Use the labelled direction buttons or focused arrow/WASD
-keys as alternatives to dragging. The fixture pauses on focus loss and during
-board setup, requires explicit resume, and preserves state through canvas resize.
-Sound starts off. Choose the semantic Sound toggle to enable the released
+Open `/tests/fixtures/prism-play.html` to the private gallery. Play starts the
+standard campaign; Learn to play and Endless choose the other sessions. The game
+fills the viewport with a compact chamber/score/lives display and Pause. Only the
+current serve/next/retry action appears. Pause contains instructions, difficulty,
+session settings, sound and manual saves. Resume restores playfield focus; Back
+to games retains the saved checkpoint. Browser fullscreen and orientation locking
+are not required. Canvas size follows the viewport within the released GPU limits,
+preserving game state through portrait/landscape changes and browser zoom.
+Explicit pause or exit cancels pending scene starts; a new chamber starts only
+while the player's continuation intent is still current and the page is visible.
+Sound starts off. Open Pause and choose Sound to enable the released
 generated cue player; it uses four voices at volume 0.2, with no downloaded audio.
 Runtime steps deliver cues independently of rendered frames. Pause, scene/session
 changes and failure stop voices; page teardown disposes the player. Resume retries
@@ -124,6 +132,16 @@ recovery handles the dedicated development IndexedDB slot and atomic revisions.
 Conflicting, invalid or newer saved data remains intact, and unavailable storage
 keeps unsaved play available. This is manual local recovery, with no automatic
 or page-close save guarantee and no cloud request.
+Press or swipe to position the paddle directly; there is no on-screen arrow pad.
+Tap the chamber for its current action, or use its labelled action button.
+Optional Motion controls live inside Pause: Enable tilt, hold the device
+comfortably, Centre device, then Resume. Permission alone does not centre it.
+Touch always takes priority; focused keyboard direction remains independent.
+Pause, exit, restoration and page interruption stop sensing. Screen rotation or
+an invalid reading pauses calibrated play for re-centring or a switch to touch.
+Unsupported/denied motion permission preserves touch play. Sensor readings and
+permission preferences never enter saved checkpoints. Physical-device
+qualification remains open.
 The fixture has no account saves or online authority and is excluded from all
 public entries. Its native browser checks are development evidence only.
 
