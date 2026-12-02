@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add explicit local checkpoint save/restore to the private browser playtest
+  using released runtime recovery, preserving incompatible/conflicting data and
+  restoring the complete run paused without account or cloud-save claims (#2).
+
 - Connect private Prism browser sound through released runtime/audio ports, with
   explicit activation, a muted default, four-voice bound, lifecycle cleanup and
   visual fallback. Preserve each simulation-step cue and reject stale activation

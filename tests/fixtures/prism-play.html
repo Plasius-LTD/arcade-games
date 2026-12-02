@@ -36,6 +36,11 @@
     <button id="sound" aria-pressed="false" aria-describedby="sound-status">Sound</button>
   </div>
   <p id="sound-status" role="status">Sound off.</p>
+  <div class="controls" aria-label="Local checkpoint">
+    <button id="save" disabled>Save checkpoint</button><button id="restore" disabled>Restore checkpoint</button>
+  </div>
+  <p id="save-status" role="status">Checking this browser for a saved checkpoint…</p>
+  <p class="note">Save before closing. Saving replaces the previous checkpoint on this browser. A new session keeps that checkpoint until you save again.</p>
   <p id="announcement" role="status" aria-live="polite">Preparing the chamber…</p>
   <p id="lesson"></p>
   <div id="hud" aria-label="Session progress"><span id="board">Board —</span><span id="score">Score 0</span><span id="lives">Lives —</span><span id="phase">Preparing</span></div>
@@ -46,11 +51,13 @@
     <button data-x="0" data-y="1" disabled>Move up</button><button data-x="0" data-y="-1" disabled>Move down</button>
   </div>
   <details><summary>Playtest diagnostics</summary><pre id="diagnostics"></pre></details>
-  <p class="note">Sound is optional. This local session has no account saves or online play. Starting a new session discards the current run.</p>
+  <p class="note">Sound is optional. This local session has no account saves or online play. Browser storage can be cleared or unavailable; keep this private playtest on a trusted device.</p>
 </main>
 <script type="module">
 import { createGameRuntime } from '@plasius/game-runtime';
 import { createBrowserGameControls, createBrowserGameLoop } from '@plasius/game-runtime/browser';
+import { createSaveSession } from '@plasius/game-runtime/saves';
+import { createBrowserRecoveryStore } from '@plasius/game-runtime/browser-recovery';
 import { createGameSceneAdapter } from '@plasius/gpu-shared/game-scene';
 import { createGeneratedGameCuePlayer } from '@plasius/game-audio-web';
 import { createPrismInputMapper } from '/src/games/prism/controls.ts';
@@ -70,6 +77,48 @@ const lessons = {
 };
 let runtime, rules, loop, adapter, projection, sceneAbort, sceneKey;
 let generation = 0, disposed = false, preparing = false, failed = false;
+let recoveryStore, saveSession, savedCheckpoint = null, saveBusy = true, recoveryBlocked = false;
+function recoveryControls(message) {
+  if (disposed) return;
+  find('save').disabled = saveBusy || recoveryBlocked || !saveSession;
+  find('restore').disabled = saveBusy || recoveryBlocked || !savedCheckpoint;
+  if (message) find('save-status').textContent = message;
+}
+function recoveryUnavailable() {
+  recoveryBlocked = true; saveBusy = false;
+  recoveryControls('Saved checkpoint unavailable. It has been preserved; you can play without saving.');
+}
+async function loadRecovery() {
+  try {
+    recoveryStore = createBrowserRecoveryStore({ databaseName: 'plasius-prism-development-v1', timeoutMs: 2000 });
+    saveSession = createSaveSession({ scope: 'private-prism-playtest-v1', timeoutMs: 2000,
+      identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local: recoveryStore,
+      // Development-only offline ports: no account, network request or cloud acknowledgement.
+      cloud: { async read() { throw new Error('offline'); }, async write() { throw new Error('offline'); } },
+    });
+    const loaded = await saveSession.load();
+    if (disposed) return;
+    if (!['ready', 'offline'].includes(loaded.status)) { recoveryUnavailable(); return; }
+    savedCheckpoint = loaded.checkpoint ? structuredClone(loaded.checkpoint) : null;
+    saveBusy = false;
+    recoveryControls(savedCheckpoint ? 'A saved checkpoint is available. Choose Restore checkpoint to load it paused.' : 'No checkpoint saved on this browser.');
+  } catch { if (!disposed) recoveryUnavailable(); }
+}
+async function saveCheckpoint() {
+  if (disposed || saveBusy || recoveryBlocked || !saveSession) return;
+  saveBusy = true; recoveryControls('Saving checkpoint…');
+  try {
+    const checkpoint = runtime.checkpoint(), result = await saveSession.stage(checkpoint);
+    if (disposed) return;
+    if (result.status !== 'stored') { recoveryUnavailable(); return; }
+    savedCheckpoint = checkpoint; saveBusy = false; recoveryControls('Checkpoint saved on this browser.');
+  } catch { if (!disposed) recoveryUnavailable(); }
+}
+function restoreCheckpoint() {
+  if (disposed || saveBusy || recoveryBlocked || !savedCheckpoint) return;
+  if (!newSession(savedCheckpoint)) { recoveryUnavailable(); return; }
+  recoveryControls('Checkpoint restored and paused. Choose Resume when ready.');
+}
 // This is a local development fixture; production must evaluate the remote audio flag.
 const sound = createGeneratedGameCuePlayer({ featureEnabled: true, muted: true, maximumVoices: 4, volume: 0.2 });
 let soundMuted = true, soundReady = false, soundPending = false, soundGeneration = 0, soundTimer;
@@ -161,7 +210,10 @@ async function prepareScene(board, key) {
     adapter.offer(projection.project(runtime.snapshot().state.core));
     await adapter.flush();
     if (disposed || current !== generation) return;
-    preparing = false; announce('Chamber ready. Choose Resume, then Launch.'); update();
+    preparing = false;
+    announce(rules.inspect(runtime.snapshot().state).phase === 'ready'
+      ? 'Chamber ready. Choose Resume, then Launch.' : 'Chamber ready. Choose Resume to continue.');
+    update();
   } catch {
     candidate?.destroy();
     if (!disposed && current === generation) fail();
@@ -182,27 +234,38 @@ function render(snapshot) {
     update();
   } catch { fail(); }
 }
-function newSession() {
+function newSession(checkpoint) {
+  if (disposed) return false;
+  let candidate, candidateRules, map, profile, mode;
+  try {
+    const state = checkpoint ? JSON.parse(checkpoint.stateJson) : null;
+    profile = state?.profile ?? find('profile').value; mode = state?.mode ?? find('mode').value;
+    candidateRules = createPrismSessionRules({ mode, profile, slots: ['local'] });
+    map = createPrismInputMapper(profile);
+    candidate = createGameRuntime(candidateRules, { seed: 17, players: ['local'], ports: {
+      sampleInput: ({ tick, players }) => {
+        const sample = controls.sample(), current = runtime.snapshot().state;
+        return players.map(player => map(sample, player, tick, current.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null));
+      }, render, audio,
+    } });
+    if (checkpoint) candidate.restore(checkpoint);
+  } catch { candidate?.dispose(); return false; }
+  // Validate recovery before disturbing the current run or its scene.
   generation++; stopSound(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
   adapter = projection = sceneKey = undefined; preparing = failed = false;
-  const profile = find('profile').value;
-  rules = createPrismSessionRules({ mode: find('mode').value, profile, slots: ['local'] });
-  const map = createPrismInputMapper(profile);
-  runtime = createGameRuntime(rules, { seed: 17, players: ['local'], ports: {
-    sampleInput: ({ tick, players }) => {
-      const sample = controls.sample(), state = runtime.snapshot().state;
-      return players.map(player => map(sample, player, tick, state.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null));
-    }, render, audio,
-  } });
+  rules = candidateRules; runtime = candidate;
+  find('mode').value = mode; find('profile').value = profile;
   loop = createBrowserGameLoop(runtime, { window, document,
     onSuspend: () => { stopSound(); controls.clear(); if (!failed && !preparing) announce('Paused. Choose Resume to continue.'); update(); },
     onError: fail,
   });
   loop.stop(); render(runtime.snapshot());
   if (!runtime.snapshot().state.core) announce('Choose Resume to prepare the first endless room.');
-  update();
+  update(); return true;
 }
-find('new').onclick = newSession;
+find('new').onclick = () => newSession();
+find('save').onclick = () => { void saveCheckpoint(); };
+find('restore').onclick = restoreCheckpoint;
 find('resume').onclick = () => {
   if (disposed || preparing || failed) return;
   if (!soundMuted) void enableSound();
@@ -222,8 +285,11 @@ const observer = new ResizeObserver(() => {
 observer.observe(canvas);
 window.addEventListener('pagehide', () => {
   disposed = true; generation++; muteSound();
+  try { saveSession?.dispose(); } catch { /* Continue disposing presentation resources. */ }
+  try { recoveryStore?.dispose(); } catch { /* Preserve visual cleanup after storage failure. */ }
   void sound.dispose().catch(() => {});
   observer.disconnect(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); controls.dispose(); adapter?.destroy();
 }, { once: true });
 newSession();
+void loadRecovery();
 </script></body></html>

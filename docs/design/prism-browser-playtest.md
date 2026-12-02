@@ -105,6 +105,42 @@ checks establish control/activation state, not physical-speaker quality or human
 accessibility/depth qualification. This fixture remains private and local; its
 explicit development enablement must not become a production flag override.
 
+## Local checkpoint recovery increment
+
+Continue Task #2 on a separate branch after the frozen sound candidate. Reuse
+released game-runtime 0.2.0 `createSaveSession` and `createBrowserRecoveryStore`;
+the fixture must not implement IndexedDB transactions, journalling or migrations.
+Use a dedicated development database and fixed non-account scope. Explicitly
+offline cloud ports perform no network calls. This is one local checkpoint slot,
+not account progress, achievements, a cloud save or qualification evidence.
+
+Load once with the package's two-second operation deadlines. Offer semantic
+44-pixel Save checkpoint and Restore checkpoint controls with visible outcomes.
+Do not save automatically: saving explicitly replaces the previous compatible
+checkpoint, as described beside the controls. A new session keeps the saved
+checkpoint until the player deliberately saves again. Only an acknowledged
+`stored` result may display success. Keep controls unavailable during a write;
+the game can continue without waiting. Do not claim a page-close write completed.
+
+Restore the actual validated runtime checkpoint, including its mode, profile,
+tick, random state, pending inputs and authored/endless progress. Construct and
+validate the replacement before disposing the current run; invalid data must
+not damage that run or overwrite the retained record. Restored play stays paused
+and silent until an explicit Resume. Retain generation-bound scene setup.
+
+Storage rejection, unavailable/blocked IndexedDB, incompatible/future data,
+invalid game state and revision conflicts preserve the stored record and keep
+unsaved visual play available. Do not retry automatically, reset/delete a database,
+log checkpoint contents or expose provider errors. Dispose the save session and
+database on page teardown; late completion cannot update a disposed page.
+
+Requirements-first tests cover empty/existing loads, save acknowledgement,
+replacement without automatic writes, paused restore across modes/profiles,
+pending-write and teardown races, fixed failure outcomes and preserved records.
+Exercise real released save/runtime contracts with an in-memory atomic storage
+port, plus native IndexedDB save/reload/restore checks. Preserve previous scene,
+sound and all gameplay tests, public exclusions, docs and package validation.
+
 ## Earlier private candidate validation
 
 After integrating approved release safeguards from main, the full local run
@@ -144,3 +180,31 @@ lines, 1,300/1,345 branches and 382/385 functions; no production source or
 dependency changed. All 150 public distribution files are byte-identical to the
 verified first-release base. Source CI and any subsequent main/CD remain separate
 obligations; this increment does not establish public game qualification.
+
+## Local recovery development verification — 2 December 2026
+
+The 18 initial recovery requirements failed before wiring. The controller now
+passes 45 total cases, retaining all sound/scene checks and adding actual released
+save/runtime restore, concurrent-tab revision conflict and future/corrupt journal
+preservation. A native check found the ready message incorrectly asked for Launch
+after restoring an in-flight ball; a failing regression now verifies the corrected
+Resume-only instruction. No game or generic storage source changed.
+
+Native IndexedDB retained an expert campaign checkpoint across a page reload.
+Restore returned to board pb-01 at tick 316 with the exact paddle and ball state,
+selected the saved mode/profile and stayed paused and silent. Keyboard Space on
+Save acknowledged the write. At 390x844 the new controls measured 149.49x46 and
+170.15x46 CSS pixels without horizontal overflow. The viewport override was reset
+and the tab closed. No inspected browser error or warning was reported. These
+checks do not establish cloud/account saves, physical-device support, accessibility
+qualification or ten-hour depth; full package/source pipeline validation remains
+separate.
+
+Full local validation passes 1,197 Vitest cases plus 24 privacy, 57 registration
+and 36 reserved-version cases. Final focused controller checks also pass after
+the instruction correction; a fresh native restore confirms the corrected text.
+Types, lint, build, public inventory checks and the full audit pass with zero
+findings. Combined LCOV remains 1,685/1,748 lines, 1,300/1,345 branches and
+382/385 functions. All 150 public build files match the verified release base;
+no production source, package dependency or export changed. Remote source CI and
+applicable main/CD obligations remain outstanding.
