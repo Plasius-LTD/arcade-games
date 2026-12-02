@@ -95,8 +95,8 @@ checkpoint restore, complete sequence boundaries, held-button protection,
 bounded recent rooms, final limits and real multiplayer 0.1.0 slot admission.
 The two packages are exact development dependencies while this module is absent
 from all public bundles. Parsing validates structure, not earned history or
-account ownership. The production host, cloud progress/online transport, browser
-audio integration and human/device/rights qualification remain
+account ownership. The production host, cloud progress/online transport and
+human/device/rights qualification remain
 required; these tests are not public-play or ten-hour evidence.
 
 The [private browser playtest](docs/design/prism-browser-playtest.md) composes
@@ -110,8 +110,14 @@ Open `/tests/fixtures/prism-play.html`, choose a mode/profile and New session,
 then Resume and Launch. Use the labelled direction buttons or focused arrow/WASD
 keys as alternatives to dragging. The fixture pauses on focus loss and during
 board setup, requires explicit resume, and preserves state through canvas resize.
-It has no account saves, online authority or audio and is excluded from all public
-entries. Its native browser checks are development evidence only.
+Sound starts off. Choose the semantic Sound toggle to enable the released
+generated cue player; it uses four voices at volume 0.2, with no downloaded audio.
+Runtime steps deliver cues independently of rendered frames. Pause, scene/session
+changes and failure stop voices; page teardown disposes the player. Resume retries
+activation from the user gesture. Failed activation or playback keeps visual
+play available, and one stalled activation cannot create overlapping requests.
+The fixture has no account saves or online authority and is excluded from all
+public entries. Its native browser checks are development evidence only.
 
 The private `src/games/prism/mastery.ts` projects seven challenge objectives from
 host-trusted completions: each profile's campaign, clean clears, shared co-op
@@ -142,9 +148,10 @@ together; structural validation cannot prove a client history.
 released `@plasius/game-audio-web@0.1.14` and at most six aggregated translation-key
 messages. Completion, life loss and relay openings can be announced politely;
 frequent contacts remain visual details. Every sound has a visual equivalent.
-The module creates no audio context, listener, clock or queue. Host translation,
-activation/mute/pause/disposal, remote flags and device/audio/a11y qualification
-remain required. The exact audio dependency is development-only while game
+The module creates no audio context, listener, clock or queue. The private fixture
+now connects activation/mute/pause/disposal through the published player. Production
+host translation, remote flags and device/audio/a11y qualification remain required.
+The exact audio dependency is development-only while game
 implementation remains excluded from public entries.
 
 ## Catalogue and entry loading

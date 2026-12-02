@@ -185,6 +185,17 @@ and runtime identity determines admission. The fixture composes the existing
 session and presentation with native gpu-shared resources, cancels stale board
 setup, and requires explicit local resume after suspension. Its fixed-aspect
 canvas resizes through the scene adapter without changing game state.
-The fixture has no account/online authority, cloud progress or audio. It remains
+The fixture has no account/online authority or cloud progress. It remains
 development-only and excluded from the exact public inventory; physical-device,
 accessibility, rights and human-depth qualification are still required.
+
+The fixture's optional sound composes the existing runtime per-step audio port
+with the released generated cue player. Sound starts muted and activates only
+from a browser user gesture; four voices and volume 0.2 bound its output. Render
+coalescing and checkpoint display cannot replay cues. A generation guard and
+two-second UI deadline prevent stale activation from overriding mute or teardown;
+only one activation request may be outstanding. Lifecycle boundaries stop voices,
+page teardown disposes resources, and audio failures preserve visual play. Resume
+reactivates from its user gesture after interruption. No new audio engine, queue,
+asset downloader or dependency is introduced. Development enablement must not be
+copied into production, where remote audio admission and qualification still apply.
