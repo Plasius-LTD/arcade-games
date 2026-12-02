@@ -199,3 +199,14 @@ page teardown disposes resources, and audio failures preserve visual play. Resum
 reactivates from its user gesture after interruption. No new audio engine, queue,
 asset downloader or dependency is introduced. Development enablement must not be
 copied into production, where remote audio admission and qualification still apply.
+
+Manual local recovery uses the released runtime's save session and browser
+recovery store in a dedicated development database/non-account scope. The game
+owns only explicit Save/Restore controls and replacement of its validated runtime;
+the shared package retains atomic revisions, bounded operations and journal
+preservation. No cloud request, custom database format or migration is added.
+Construct and restore a replacement before disposing the current run, then keep
+it paused. Incompatible data, concurrent-tab conflicts and storage failure cannot
+overwrite the retained checkpoint or prevent unsaved play. Teardown disposes
+both recovery resources and ignores late results. Account-bound production
+recovery remains the site's separately authenticated integration.

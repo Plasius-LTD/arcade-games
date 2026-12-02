@@ -116,6 +116,14 @@ Runtime steps deliver cues independently of rendered frames. Pause, scene/sessio
 changes and failure stop voices; page teardown disposes the player. Resume retries
 activation from the user gesture. Failed activation or playback keeps visual
 play available, and one stalled activation cannot create overlapping requests.
+Choose Save checkpoint before closing to retain this run on the same browser.
+Restore checkpoint restores its mode, difficulty and exact runtime state paused;
+Resume is always explicit. Saving deliberately replaces the previous compatible
+checkpoint; starting a new session alone does not overwrite it. Released runtime
+recovery handles the dedicated development IndexedDB slot and atomic revisions.
+Conflicting, invalid or newer saved data remains intact, and unavailable storage
+keeps unsaved play available. This is manual local recovery, with no automatic
+or page-close save guarantee and no cloud request.
 The fixture has no account saves or online authority and is excluded from all
 public entries. Its native browser checks are development evidence only.
 
