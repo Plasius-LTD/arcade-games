@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Adopt verified Glob 1.1.3 and its exact Minimatch 11.0.10 engine for build
+  consumers, retaining full matcher-removal scans and option-isolation controls.
+
+- Replace the private Prism setup workspace with a gallery and viewport-filling
+  play. Keep instructions, settings, sound and manual recovery inside pause;
+  preserve input focus, saved state and GPU limits through resize, and cancel
+  pending starts on pause or exit. Use verified game-runtime 0.3.0 for direct
+  presses/swipes, phase-sensitive taps and optional calibrated tilt, with touch
+  priority, no arrow pad, permission fallback and sensor lifecycle cleanup.
+  Public/device qualification remains open (#2).
+
 ## [0.1.2] - 2026-12-02
 
 - Add explicit local checkpoint save/restore to the private browser playtest

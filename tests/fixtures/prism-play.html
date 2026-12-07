@@ -2,71 +2,129 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="data:,">
   <title>Prism Breaker — private playtest</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 20px; font: 16px/1.5 system-ui; color: #edf3ff; background: #080e1c; }
-    main { max-width: 960px; margin: auto; }
-    h1 { margin-bottom: 8px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; }
-    label { display: grid; gap: 4px; }
-    button, select { min-width: 44px; min-height: 44px; padding: 10px 14px; font: inherit;
-      color: inherit; background: #203351; border: 1px solid #829bc1; border-radius: 6px; }
-    button:disabled { opacity: .55; }
-    :focus-visible { outline: 3px solid #ffdf73; outline-offset: 3px; }
-    canvas { display: block; width: 100%; aspect-ratio: 16/9; touch-action: none; border: 1px solid #829bc1; background: #080e1c; }
-    #announcement { min-height: 1.5em; color: #ffdf73; }
-    #hud { display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 0; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .note { color: #c0d0e8; }
+    * { box-sizing: border-box; } [hidden] { display: none !important; }
+    :root { color-scheme: dark; font: 16px/1.5 system-ui; color: #f4f6ff; background: #080c18; --mint: #9bffce; }
+    body { margin: 0; } button, select, summary { font: inherit; }
+    button, select { min-width: 48px; min-height: 48px; padding: 12px 18px; color: inherit; border: 1px solid #6b7590;
+      background: #1c253c; border-radius: 14px; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    button:hover:not(:disabled) { border-color: var(--mint); }
+    :focus-visible { outline: 3px solid #ffe39d; outline-offset: 4px; }
+    .primary { background: var(--mint); color: #092519; border-color: var(--mint); font-weight: 750; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #gallery { min-height: 100svh; padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left));
+      background: radial-gradient(ellipse at 80% 0%, #302752 0%, transparent 55%), #080c18; }
+    .gallery-inner { max-width: 1200px; margin: auto; }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #bdc4d8; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; }
+    .brand strong { color: var(--mint); } .preview { border: 1px solid #616981; border-radius: 99px; padding: 6px 12px; letter-spacing: .08em; }
+    h1 { margin: 34px 0 4px; font-size: clamp(2.8rem, 8vw, 5.5rem); line-height: 1.05; letter-spacing: -.065em; }
+    .intro { color: #bdc4d8; margin: 14px 0 30px; font-size: 1.1rem; }
+    .game-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); overflow: hidden; border: 1px solid #4a526c; border-radius: 28px; background: #131a2c; }
+    .cover { min-height: 350px; position: relative; display: grid; place-items: center; overflow: hidden;
+      background: radial-gradient(ellipse at 70% 25%, #4e2d76 0%, transparent 60%), linear-gradient(140deg, #153b53, #101b33 65%); }
+    .cover svg { width: 95%; max-height: 460px; overflow: visible; }
+    .card-copy { align-self: center; padding: clamp(24px, 4vw, 48px); }
+    .eyebrow { color: var(--mint); font-size: .76rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 700; }
+    h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -.04em; margin: 15px 0; }
+    .card-copy p { color: #c6cde0; max-width: 31ch; } .card-copy .primary { width: 100%; margin: 12px 0; }
+    .modes { display: flex; gap: 10px; } .modes button { flex: 1; padding-inline: 10px; background: transparent; }
+    #saved-game { margin-top: 14px; width: 100%; background: transparent; color: var(--mint); }
+    .gallery-note { margin-top: 22px; color: #b9c4d8; font-size: .9rem; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden; background: #080c18; }
+    [data-view="gallery"] #stage { visibility: hidden; pointer-events: none; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #hud { position: absolute; z-index: 2; inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; font-variant-numeric: tabular-nums; }
+    .stats span { background: #080f20e8; border: 1px solid #69758b; border-radius: 12px; padding: 8px 12px; font-size: .85rem; }
+    #pause { pointer-events: auto; display: grid; place-items: center; width: 48px; padding: 0; background: #101a2ee8; }
+    .game-actions { position: absolute; z-index: 2; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; width: min(60%, 400px); pointer-events: none; }
+    .game-actions button { pointer-events: auto; min-width: 160px; box-shadow: 0 5px 30px #0008; }
+    #prompt, #lesson { margin: 0; text-align: center; background: #080f20ed; padding: 8px 14px; border-radius: 12px; font-size: .9rem; max-width: 38ch; }
+    dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; color: #f4f6ff; background: #111a2d; border: 1px solid #73829e; border-radius: 24px; }
+    dialog::backdrop { background: #030713b8; backdrop-filter: blur(9px); }
+    dialog h2 { font-size: 2rem; margin: 0 0 20px; } dialog .primary { width: 100%; }
+    dialog p, dialog li { color: #c6cde0; } dialog details { border-top: 1px solid #47536a; margin-top: 16px; }
+    summary { padding: 16px 0; min-height: 48px; cursor: pointer; font-weight: 650; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 12px 0; }
+    label { display: grid; gap: 6px; flex: 1; } select { width: 100%; } #back { margin-top: 20px; width: 100%; background: transparent; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
+    @media (max-width: 700px) { .game-card { grid-template-columns: 1fr; } .cover { min-height: 230px; height: 36svh; }
+      .card-copy { padding: 24px; } .game-actions { width: 90%; }
+      .stats { gap: 5px; } .stats span { padding: 7px 8px; font-size: .75rem; } }
+    @media (max-height: 500px) and (min-width: 701px) { .game-actions { bottom: 16px; } #lesson { max-width: 44ch; padding: 5px 10px; } }
   </style>
 </head>
-<body><main>
-  <h1>Prism Breaker</h1>
-  <p class="note">Private development playtest. This is not the public arcade or a completed game qualification.</p>
-  <p id="instructions">Drag across the chamber to move your paddle. Tap Launch to serve, then catch the returning ball.
-    Aim a return with the edge of your paddle. You can also focus the chamber and use arrow keys or W/A/S/D, with Space to serve.
-    The direction buttons are an alternative to dragging. Pause keeps your current board; Resume is always explicit.</p>
-  <div class="controls">
-    <label>Session <select id="mode"><option value="tutorial">Six-lesson tutorial</option><option value="campaign">Thirty-board campaign</option><option value="endless">Seeded endless rooms</option></select></label>
-    <label>Difficulty <select id="profile"><option value="accessible">Accessible</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select></label>
-    <button id="new">New session</button><button id="resume" disabled>Resume</button><button id="pause" disabled>Pause</button>
-    <button id="sound" aria-pressed="false" aria-describedby="sound-status">Sound</button>
-  </div>
-  <p id="sound-status" role="status">Sound off.</p>
-  <div class="controls" aria-label="Local checkpoint">
-    <button id="save" disabled>Save checkpoint</button><button id="restore" disabled>Restore checkpoint</button>
-  </div>
-  <p id="save-status" role="status">Checking this browser for a saved checkpoint…</p>
-  <p class="note">Save before closing. Saving replaces the previous checkpoint on this browser. A new session keeps that checkpoint until you save again.</p>
-  <p id="announcement" role="status" aria-live="polite">Preparing the chamber…</p>
-  <p id="lesson"></p>
-  <div id="hud" aria-label="Session progress"><span id="board">Board —</span><span id="score">Score 0</span><span id="lives">Lives —</span><span id="phase">Preparing</span></div>
-  <canvas width="960" height="540" tabindex="0" aria-label="Prism Breaker chamber" aria-describedby="instructions lesson">Use a browser supporting WebGPU to play this private 3D preview.</canvas>
-  <div class="controls" aria-label="Game actions">
-    <button id="launch" disabled>Launch</button><button id="continue" disabled>Continue</button><button id="retry" disabled>Retry board</button>
-    <button data-x="-1" data-y="0" disabled>Move left</button><button data-x="1" data-y="0" disabled>Move right</button>
-    <button data-x="0" data-y="1" disabled>Move up</button><button data-x="0" data-y="-1" disabled>Move down</button>
-  </div>
-  <details><summary>Playtest diagnostics</summary><pre id="diagnostics"></pre></details>
-  <p class="note">Sound is optional. This local session has no account saves or online play. Browser storage can be cleared or unavailable; keep this private playtest on a trusted device.</p>
+<body><main id="app" data-view="gallery">
+  <section id="gallery" aria-labelledby="gallery-title"><div class="gallery-inner">
+    <header class="brand"><strong>Plasius / Play</strong><span class="preview">Private preview</span></header>
+    <h1 id="gallery-title">Arcade</h1><p class="intro">Original games. A new dimension.</p>
+    <article class="game-card" aria-labelledby="game-title">
+      <div class="cover" aria-hidden="true"><svg viewBox="0 0 600 440" fill="none">
+        <path d="M70 65 530 65 530 375 70 375Z M190 145 410 145 410 295 190 295Z M70 65 190 145 M530 65 410 145 M530 375 410 295 M70 375 190 295" stroke="#85b7dd" stroke-width="2" opacity=".65"/>
+        <path d="M110 92 490 92 490 348 110 348Z M150 120 450 120 450 320 150 320Z" stroke="#74a5d0" opacity=".25"/>
+        <g fill="#c196ff" stroke="#eadbff" stroke-width="2"><path d="m201 164 57-8 0 35-57 8Z"/><path d="m270 154 57-3 0 35-57 3Z"/><path d="m339 153 57 7 0 35-57-7Z"/></g>
+        <g fill="#66eac4" stroke="#c6ffe5" stroke-width="2"><path d="m219 208 57-7 0 32-57 7Z"/><path d="m291 200 57 2 0 32-57-2Z"/></g>
+        <path d="m385 242-47 32 23 27-47 36" stroke="#c6ffe5" stroke-width="3" stroke-dasharray="5 9" opacity=".8"/>
+        <circle cx="385" cy="242" r="14" fill="#eefff8"/><circle cx="385" cy="242" r="26" fill="#9bffce" opacity=".1"/>
+        <path d="m223 338 108-1 19 19-125 2Z" fill="#153f51" stroke="#9bffce" stroke-width="4"/>
+      </svg></div>
+      <div class="card-copy"><span class="eyebrow">Precision / 3D</span><h2 id="game-title">Prism Breaker</h2>
+        <p>A paddle, a pulse of light, and a chamber full of possibilities.</p>
+        <button id="play" class="primary">Play <span aria-hidden="true">↗</span></button>
+        <div class="modes"><button id="learn">Learn to play</button><button id="endless">Endless</button></div>
+        <button id="saved-game" hidden disabled>Continue saved game</button>
+      </div>
+    </article><p class="gallery-note">Made for touch. Keyboard and mouse welcome.</p>
+  </div></section>
+  <section id="stage" aria-label="Prism Breaker game" inert>
+    <canvas width="960" height="540" tabindex="0" aria-label="Prism Breaker chamber" aria-describedby="instructions lesson">This 3D game needs a browser supporting WebGPU.</canvas>
+    <div id="hud"><div class="stats" aria-label="Session progress"><span id="board">Chamber 1</span><span id="score">Score 0</span><span id="lives">Lives —</span><span id="phase" class="sr-only">Preparing</span></div>
+      <button id="pause" aria-label="Pause game"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg></button>
+    </div>
+    <div class="game-actions"><p id="prompt">Press or swipe to aim. Tap to serve.</p><p id="lesson" hidden></p>
+      <button id="launch" class="primary" disabled>Launch</button><button id="continue" class="primary" hidden disabled>Next chamber</button><button id="retry" class="primary" hidden disabled>Try again</button>
+    </div>
+  </section>
+  <p id="announcement" class="sr-only" role="status" aria-live="polite">Preparing the chamber…</p>
+  <dialog id="menu" aria-labelledby="pause-title"><h2 id="pause-title">Take a breather.</h2>
+    <p id="problem" role="alert" hidden>The chamber could not continue. Start a new game or return to the gallery.</p>
+    <button id="resume" class="primary" disabled>Resume</button>
+    <details><summary>How to play</summary><p id="instructions">Press where you want your paddle, or swipe to follow the returning ball. Aim with the edge of the paddle. Tap the chamber to serve, continue after a clear, or retry after a loss. The action button does the same thing. Optional tilt steers from your comfortable holding position; touch always takes priority. On a keyboard, use arrows or W/A/S/D and Space to serve.</p></details>
+    <details><summary>Game settings</summary><div class="controls">
+      <label>Session <select id="mode"><option value="tutorial">Learn to play</option><option value="campaign" selected>Campaign</option><option value="endless">Endless</option></select></label>
+      <label>Difficulty <select id="profile"><option value="accessible">Accessible</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select></label>
+      <button id="new">Start new game</button><button id="sound" aria-pressed="false" aria-describedby="sound-status">Sound</button>
+    </div><p id="sound-status" role="status">Sound off.</p></details>
+    <details><summary>Motion controls</summary><p>Hold your device comfortably. Enable tilt, then centre it before resuming. Centre again after changing screen orientation.</p>
+      <div class="controls"><button id="tilt-enable">Enable tilt</button><button id="tilt-centre" disabled>Centre device</button><button id="tilt-off" disabled>Touch only</button></div>
+      <p id="tilt-status" role="status">Touch controls on. Tilt is off.</p>
+    </details>
+    <details><summary>Save &amp; continue</summary><div class="controls"><button id="save" disabled>Save checkpoint</button><button id="restore" disabled>Restore checkpoint</button></div>
+      <p id="save-status" role="status">Checking for a saved game…</p><p>Save before closing. A save replaces the previous checkpoint on this browser; starting a new game keeps it until you save again.</p>
+    </details>
+    <details><summary>About this preview</summary><p>This private game has local saves only. Account saves and online play are still being prepared.</p><details><summary>Diagnostics</summary><pre id="diagnostics"></pre></details></details>
+    <button id="back">Back to games</button>
+  </dialog>
 </main>
 <script type="module">
 import { createGameRuntime } from '@plasius/game-runtime';
-import { createBrowserGameControls, createBrowserGameLoop } from '@plasius/game-runtime/browser';
+import { createBrowserGameControls, createBrowserGameLoop, createBrowserGameTilt } from '@plasius/game-runtime/browser';
 import { createSaveSession } from '@plasius/game-runtime/saves';
 import { createBrowserRecoveryStore } from '@plasius/game-runtime/browser-recovery';
-import { createGameSceneAdapter } from '@plasius/gpu-shared/game-scene';
+import { createGameSceneAdapter, GAME_SCENE_LIMITS } from '@plasius/gpu-shared/game-scene';
 import { createGeneratedGameCuePlayer } from '@plasius/game-audio-web';
 import { createPrismInputMapper } from '/src/games/prism/controls.ts';
 import { createPrismSessionRules } from '/src/games/prism/session.ts';
 import { createPrismPresentation } from '/src/games/prism/presentation.ts';
 
 const find = id => document.getElementById(id);
-const canvas = document.querySelector('canvas'), controls = createBrowserGameControls(canvas);
-const directions = [...document.querySelectorAll('button[data-x]')];
+const canvas = document.querySelector('canvas'), controls = createBrowserGameControls(canvas, { gestures: true });
+const tilt = createBrowserGameTilt(canvas);
 const lessons = {
   'pt-01': 'Launch and return: clear both targets. Watch the ball grow as it approaches your paddle.',
   'pt-02': 'Depth aiming: clear the near, middle and far targets. An off-centre return changes the ball’s direction.',
@@ -77,11 +135,18 @@ const lessons = {
 };
 let runtime, rules, loop, adapter, projection, sceneAbort, sceneKey;
 let generation = 0, disposed = false, preparing = false, failed = false;
+let inGame = false, startWhenReady = false;
+function setView(game) {
+  inGame = game; find('app').dataset.view = game ? 'game' : 'gallery';
+  find('gallery').hidden = game; find('stage').inert = !game;
+}
 let recoveryStore, saveSession, savedCheckpoint = null, saveBusy = true, recoveryBlocked = false;
 function recoveryControls(message) {
   if (disposed) return;
   find('save').disabled = saveBusy || recoveryBlocked || !saveSession;
   find('restore').disabled = saveBusy || recoveryBlocked || !savedCheckpoint;
+  find('saved-game').disabled = find('restore').disabled;
+  find('saved-game').hidden = !savedCheckpoint || recoveryBlocked;
   if (message) find('save-status').textContent = message;
 }
 function recoveryUnavailable() {
@@ -116,7 +181,9 @@ async function saveCheckpoint() {
 }
 function restoreCheckpoint() {
   if (disposed || saveBusy || recoveryBlocked || !savedCheckpoint) return;
+  startWhenReady = false;
   if (!newSession(savedCheckpoint)) { recoveryUnavailable(); return; }
+  setView(true); if (!find('menu').open) find('menu').showModal();
   recoveryControls('Checkpoint restored and paused. Choose Resume when ready.');
 }
 // This is a local development fixture; production must evaluate the remote audio flag.
@@ -161,41 +228,101 @@ function audio(_previous, current) {
   } catch { muteSound('Sound unavailable. Visual play continues.'); }
 }
 soundStatus('Sound off.');
+let tiltGeneration = 0, lastTiltState;
+function tiltStatus(message) {
+  if (disposed) return;
+  const state = tilt.state;
+  find('tilt-enable').disabled = ['requesting', 'calibrating', 'ready'].includes(state);
+  find('tilt-centre').disabled = !['calibrating', 'ready'].includes(state);
+  find('tilt-off').disabled = !['requesting', 'calibrating', 'ready'].includes(state);
+  if (message || state !== lastTiltState) find('tilt-status').textContent = message ?? ({
+    disabled: 'Touch controls on. Tilt is off.', requesting: 'Waiting for motion permission. Touch still works.',
+    calibrating: 'Hold your device comfortably, then choose Centre device. Touch still works.',
+    ready: 'Tilt on. Touch always takes priority.', denied: 'Motion permission was not granted. Touch controls are available.',
+    unavailable: 'Motion controls are unavailable here. Touch controls are available.',
+  })[state];
+  lastTiltState = state;
+}
+function disableTilt(message) { tiltGeneration++; tilt.disable(); tiltStatus(message); }
+async function enableTilt() {
+  if (disposed || !inGame || !find('menu').open || ['requesting', 'calibrating', 'ready'].includes(tilt.state)) return;
+  const current = ++tiltGeneration;
+  try {
+    const permission = tilt.enable(); tiltStatus();
+    if (tilt.state === 'requesting') find('tilt-off').focus();
+    await permission;
+    if (disposed || current !== tiltGeneration) return;
+    const restoreFocus = document.activeElement === find('tilt-off');
+    tiltStatus();
+    if (restoreFocus) find(tilt.state === 'calibrating' ? 'tilt-centre' : 'tilt-enable').focus();
+  } catch {
+    if (!disposed && current === tiltGeneration) {
+      const restoreFocus = document.activeElement === find('tilt-off');
+      disableTilt('Motion controls are unavailable here. Touch controls are available.');
+      if (restoreFocus) find('tilt-enable').focus();
+    }
+  }
+}
+find('tilt-enable').onclick = () => { void enableTilt(); };
+find('tilt-centre').onclick = () => {
+  if (disposed || !inGame || !find('menu').open) return;
+  tiltStatus(tilt.calibrate() ? 'Tilt on. Touch always takes priority.' : 'Waiting for a motion reading. Hold comfortably and try Centre device again. Touch still works.');
+};
+find('tilt-off').onclick = () => {
+  if (disposed) return;
+  disableTilt(); if (find('menu').open) find('tilt-enable').focus();
+};
+tiltStatus();
 const announce = message => { if (find('announcement').textContent !== message) find('announcement').textContent = message; };
 const dimensions = () => {
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-  return { width, height: Math.max(1, Math.round(width * 9 / 16)) };
+  const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
+  const ratio = Math.min(2, window.devicePixelRatio || 1, GAME_SCENE_LIMITS.maxDimension / width,
+    GAME_SCENE_LIMITS.maxDimension / height, Math.sqrt(GAME_SCENE_LIMITS.maxPixels / (width * height)));
+  return { width: Math.max(1, Math.floor(width * ratio)), height: Math.max(1, Math.floor(height * ratio)) };
 };
+const aspect = () => Math.max(0.4, Math.min(3, canvas.clientWidth / Math.max(1, canvas.clientHeight)));
 function update() {
   if (!runtime || disposed) return;
+  if (lastTiltState === 'ready' && tilt.state === 'calibrating' && inGame && !preparing && runtime.status() === 'running') {
+    pauseGame();
+    const message = 'Motion position changed. Enable tilt and centre again, or resume with touch.';
+    tiltStatus(message); announce(message);
+  }
+  tiltStatus();
   const snapshot = runtime.snapshot(), state = snapshot.state, info = rules.inspect(state);
   const active = runtime.status() === 'running' && !preparing && !failed;
-  find('board').textContent = `Board ${state.index + 1} · ${info.boardId ?? 'preparing'}`;
+  find('board').textContent = `Chamber ${state.index + 1}`;
   find('score').textContent = `Score ${info.score}`;
   find('lives').textContent = `Lives ${state.core?.lives ?? '—'}`;
   find('phase').textContent = info.phase;
   find('lesson').textContent = lessons[info.boardId] ?? 'Clear every target. Marked relays open barriers; stripes show remaining armour.';
+  find('lesson').hidden = state.mode !== 'tutorial' || info.phase === 'playing';
   find('resume').disabled = failed || preparing || active || info.phase === 'finished';
-  find('pause').disabled = !active;
+  find('pause').disabled = disposed;
   find('launch').disabled = !active || info.phase !== 'ready';
   find('continue').disabled = !active || info.phase !== 'complete';
   find('retry').disabled = !active || info.phase !== 'lost';
-  directions.forEach(button => { button.disabled = !active || !['ready', 'playing'].includes(info.phase); });
+  find('launch').hidden = info.phase !== 'ready'; find('continue').hidden = info.phase !== 'complete'; find('retry').hidden = info.phase !== 'lost';
+  find('prompt').hidden = info.phase === 'playing';
+  find('prompt').textContent = preparing ? 'Getting your chamber ready…' : info.phase === 'ready' ? 'Press or swipe to aim. Tap to serve.'
+    : info.phase === 'complete' ? 'Chamber cleared. Tap to continue.' : info.phase === 'lost' ? 'Tap to try again.' : 'Session complete.';
   find('diagnostics').textContent = JSON.stringify({ tick: snapshot.tick, runtime: runtime.status(), mode: state.mode,
     profile: state.profile, attempt: info.attempt, phase: info.phase, boardId: info.boardId,
     paddle: state.core?.paddles[0] ?? null, ball: state.core?.ball ?? null, presentation: adapter?.getSnapshot() ?? null }, null, 2);
 }
 function fail() {
   if (disposed || failed) return;
-  failed = true; preparing = false; generation++;
-  loop?.stop(); stopSound(); controls.clear(); sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
+  failed = true; preparing = false; startWhenReady = false; generation++;
+  disableTilt(); loop?.stop(); stopSound(); controls.clear(); sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
+  find('problem').hidden = false;
+  if (inGame && !find('menu').open) find('menu').showModal();
   announce('The 3D chamber could not continue. Your local run is paused. Start a new session to try again.'); update();
 }
 async function prepareScene(board, key) {
   // Invalidate callbacks before aborting: disposal may report synchronously.
   const current = ++generation, abort = new AbortController();
-  loop.stop(); stopSound(); controls.clear(); preparing = true;
+  startWhenReady ||= runtime.status() === 'running';
+  preparing = true; loop.stop(); stopSound(); controls.clear();
   sceneAbort?.abort(); adapter?.destroy(); adapter = undefined;
   sceneAbort = abort; sceneKey = key;
   announce('Preparing the next chamber…'); update();
@@ -207,12 +334,14 @@ async function prepareScene(board, key) {
     if (disposed || current !== generation) { candidate?.destroy(); return; }
     if (!candidate) throw new Error('scene-unavailable');
     adapter = candidate; projection = projected;
-    adapter.offer(projection.project(runtime.snapshot().state.core));
+    adapter.offer(projection.project(runtime.snapshot().state.core, aspect()));
     await adapter.flush();
     if (disposed || current !== generation) return;
     preparing = false;
     announce(rules.inspect(runtime.snapshot().state).phase === 'ready'
-      ? 'Chamber ready. Choose Resume, then Launch.' : 'Chamber ready. Choose Resume to continue.');
+      ? 'Chamber ready. Resume, then tap to serve.' : 'Chamber ready. Choose Resume to continue.');
+    if (startWhenReady && inGame && document.visibilityState === 'visible') resumeGame();
+    else startWhenReady = false;
     update();
   } catch {
     candidate?.destroy();
@@ -226,7 +355,7 @@ function render(snapshot) {
     if (!board) { update(); return; }
     const key = `${state.attempt}:${board.stage.id}`;
     if (sceneKey !== key) { void prepareScene(board, key); return; }
-    if (adapter && !preparing) adapter.offer(projection.project(board.state));
+    if (adapter && !preparing) adapter.offer(projection.project(board.state, aspect()));
     if (['stage-complete', 'lost'].includes(board.state.phase)) {
       announce(board.state.phase === 'lost' ? 'No lives remaining. Choose Retry board to try this board again.'
         : rules.inspect(state).phase === 'finished' ? 'Session complete. Start a new session to play again.' : 'Board complete. Choose Continue when ready.');
@@ -245,51 +374,103 @@ function newSession(checkpoint) {
     candidate = createGameRuntime(candidateRules, { seed: 17, players: ['local'], ports: {
       sampleInput: ({ tick, players }) => {
         const sample = controls.sample(), current = runtime.snapshot().state;
-        return players.map(player => map(sample, player, tick, current.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null));
+        const phase = rules.inspect(current).phase, sensor = tilt.sample();
+        if (sample.gesture?.tap && ['complete', 'lost'].includes(phase)) startWhenReady = true;
+        return players.map(player => map(sample, player, tick, current.core?.paddles.find(paddle => paddle.slot === player.playerId) ?? null,
+          { phase, tilt: sensor }));
       }, render, audio,
     } });
     if (checkpoint) candidate.restore(checkpoint);
   } catch { candidate?.dispose(); return false; }
   // Validate recovery before disturbing the current run or its scene.
-  generation++; stopSound(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
+  generation++; disableTilt(); stopSound(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); adapter?.destroy(); controls.clear();
   adapter = projection = sceneKey = undefined; preparing = failed = false;
+  find('problem').hidden = true;
   rules = candidateRules; runtime = candidate;
   find('mode').value = mode; find('profile').value = profile;
   loop = createBrowserGameLoop(runtime, { window, document,
-    onSuspend: () => { stopSound(); controls.clear(); if (!failed && !preparing) announce('Paused. Choose Resume to continue.'); update(); },
+    onSuspend: reason => {
+      if (disposed) return;
+      stopSound(); controls.clear();
+      if (reason !== 'stop' || document.visibilityState !== 'visible') startWhenReady = false;
+      if (reason !== 'stop' || !preparing || !startWhenReady) disableTilt();
+      if (!failed && !preparing) {
+        announce('Paused. Choose Resume to continue.');
+        if (inGame && !find('menu').open) find('menu').showModal();
+      }
+      update();
+    },
     onError: fail,
   });
   loop.stop(); render(runtime.snapshot());
   if (!runtime.snapshot().state.core) announce('Choose Resume to prepare the first endless room.');
   update(); return true;
 }
-find('new').onclick = () => newSession();
+find('new').onclick = () => { startWhenReady = false; newSession(); };
 find('save').onclick = () => { void saveCheckpoint(); };
 find('restore').onclick = restoreCheckpoint;
-find('resume').onclick = () => {
+function resumeGame() {
   if (disposed || preparing || failed) return;
-  if (!soundMuted) void enableSound();
-  try { controls.clear(); canvas.focus({ preventScroll: true }); loop.start(); announce('Playing. Use Launch when your ball is ready.'); update(); }
+  if (tilt.state === 'requesting') disableTilt();
+  startWhenReady = false; setView(true); find('menu').close();
+  if (!soundMuted && navigator.userActivation?.isActive === true) void enableSound();
+  try { controls.clear(); canvas.focus({ preventScroll: true }); loop.start(); announce('Playing. Tap to serve when your ball is ready.'); update(); }
   catch { fail(); }
+}
+function pauseGame() {
+  if (disposed) return;
+  startWhenReady = false; disableTilt(); stopSound(); controls.clear(); loop.stop();
+  if (!find('menu').open) find('menu').showModal();
+  update(); if (!find('resume').disabled) find('resume').focus();
+}
+function enterGame(mode) {
+  if (disposed) return;
+  setView(true); find('menu').close(); find('mode').value = mode; startWhenReady = true;
+  if (!newSession()) { startWhenReady = false; return; }
+  if (!preparing) resumeGame();
+}
+find('play').onclick = () => enterGame('campaign');
+find('learn').onclick = () => enterGame('tutorial');
+find('endless').onclick = () => enterGame('endless');
+find('saved-game').onclick = restoreCheckpoint;
+find('resume').onclick = resumeGame;
+find('pause').onclick = pauseGame;
+find('menu').oncancel = event => { event.preventDefault(); resumeGame(); };
+find('back').onclick = () => {
+  startWhenReady = false; disableTilt(); stopSound(); controls.clear(); loop.stop(); find('menu').close(); setView(false); find('play').focus();
 };
-find('pause').onclick = () => loop.stop();
 find('sound').onclick = () => {
   if (disposed) return;
   if (soundMuted) void enableSound(); else muteSound();
 };
-for (const [id, bits] of [['launch', 1], ['continue', 2], ['retry', 4]]) find(id).onclick = () => controls.pulse(bits);
-for (const button of directions) button.onclick = () => controls.nudge(Number(button.dataset.x), Number(button.dataset.y));
+for (const [id, bits] of [['launch', 1], ['continue', 2], ['retry', 4]]) find(id).onclick = () => {
+  if (bits !== 1) startWhenReady = true;
+  controls.pulse(bits);
+};
 const observer = new ResizeObserver(() => {
-  if (adapter && !failed && !disposed) { try { const size = dimensions(); adapter.resize(size.width, size.height); update(); } catch { fail(); } }
+  if (adapter && !failed && !disposed) { try { const size = dimensions(); adapter.resize(size.width, size.height); render(runtime.snapshot()); } catch { fail(); } }
 });
 observer.observe(canvas);
+// A scene can be loading while the runtime's animation loop is already stopped.
+// Its onSuspend callback only reports a running loop; cancel page start intent
+// independently so an old GPU promise cannot resume after a focus interruption.
+const cancelSceneStart = () => {
+  if (disposed) return;
+  startWhenReady = false; disableTilt(); stopSound(); controls.clear();
+  if (inGame && !find('menu').open) find('menu').showModal();
+};
+const cancelHiddenStart = () => { if (document.visibilityState !== 'visible') cancelSceneStart(); };
+window.addEventListener('blur', cancelSceneStart);
+document.addEventListener('visibilitychange', cancelHiddenStart);
 window.addEventListener('pagehide', () => {
-  disposed = true; generation++; muteSound();
+  disposed = true; startWhenReady = false; generation++; tiltGeneration++; tilt.dispose(); muteSound();
+  window.removeEventListener('blur', cancelSceneStart);
+  document.removeEventListener('visibilitychange', cancelHiddenStart);
   try { saveSession?.dispose(); } catch { /* Continue disposing presentation resources. */ }
   try { recoveryStore?.dispose(); } catch { /* Preserve visual cleanup after storage failure. */ }
   void sound.dispose().catch(() => {});
   observer.disconnect(); sceneAbort?.abort(); loop?.dispose(); runtime?.dispose(); controls.dispose(); adapter?.destroy();
 }, { once: true });
-newSession();
+setView(false); newSession();
 void loadRecovery();
 </script></body></html>
