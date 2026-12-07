@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Adopt verified Glob 1.1.3 and its exact Minimatch 11.0.10 engine for build
+  consumers, retaining full matcher-removal scans and option-isolation controls.
+
 - Replace the private Prism setup workspace with a gallery and viewport-filling
   play. Keep instructions, settings, sound and manual recovery inside pause;
   preserve input focus, saved state and GPU limits through resize, and cancel

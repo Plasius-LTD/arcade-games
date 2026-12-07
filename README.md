@@ -308,12 +308,14 @@ released gpu-shader 0.1.13, whose qualification-only browser automation is an
 optional peer; normal installs no longer include Playwright's bundled matcher.
 The required React peer for pinned gpu-physics is included in the lock so a clean
 normal npm install succeeds. No optional or peer dependency is omitted. Upstream
-`picomatch` imports now resolve to verified public `@plasius/glob@1.0.2` with its
-exact Minimatch 11.0.9 engine. The name is a compatibility alias; package identity,
+`picomatch` imports now resolve to verified public `@plasius/glob@1.1.3` with its
+exact Minimatch 11.0.10 engine. The name is a compatibility alias; package identity,
 integrity and implementation remain Plasius. Full installed-code checks exclude
 no matcher directory. The adapter intentionally rejects `makeRe()`; custom Vite
 asset filters must use reviewed RegExp values rather than glob strings.
 Complete discovery, coverage, package consumers and ordinary CI/CD remain required.
+Installed-engine regressions preserve independent case and hidden-file decisions
+after special option keys, alongside ordinary include/ignore controls.
 ESLint's development-only process launcher is locked to cross-spawn 7.1.2,
 within its existing compatible range, to include the Windows batch-argument fix
 and compatibility corrections. Installed-parser regression fixtures and a real
