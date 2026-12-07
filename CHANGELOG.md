@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Add a bounded, self-contained first-game review artifact to the existing
+  main/CD pack path in `production`, with source/run identity, file hashes,
+  bundled dependency notices and required account-scoped hosted recovery (#70).
+  This separate review delivery does not publish the game engine to npm or
+  qualify it for public launch.
+
 - Replace the private Prism setup workspace with a gallery and viewport-filling
   play. Keep instructions, settings, sound and manual recovery inside pause;
   preserve input focus, saved state and GPU limits through resize, and cancel

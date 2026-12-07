@@ -121,7 +121,9 @@ import { createGeneratedGameCuePlayer } from '@plasius/game-audio-web';
 import { createPrismInputMapper } from '/src/games/prism/controls.ts';
 import { createPrismSessionRules } from '/src/games/prism/session.ts';
 import { createPrismPresentation } from '/src/games/prism/presentation.ts';
+import { readPrismRecoveryIdentity } from '/src/games/prism/review.ts';
 
+const recoveryIdentity = readPrismRecoveryIdentity(document.documentElement?.dataset);
 const find = id => document.getElementById(id);
 const canvas = document.querySelector('canvas'), controls = createBrowserGameControls(canvas, { gestures: true });
 const tilt = createBrowserGameTilt(canvas);
@@ -155,8 +157,8 @@ function recoveryUnavailable() {
 }
 async function loadRecovery() {
   try {
-    recoveryStore = createBrowserRecoveryStore({ databaseName: 'plasius-prism-development-v1', timeoutMs: 2000 });
-    saveSession = createSaveSession({ scope: 'private-prism-playtest-v1', timeoutMs: 2000,
+    recoveryStore = createBrowserRecoveryStore({ databaseName: recoveryIdentity.databaseName, timeoutMs: 2000 });
+    saveSession = createSaveSession({ scope: recoveryIdentity.scope, timeoutMs: 2000,
       identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local: recoveryStore,
       // Development-only offline ports: no account, network request or cloud acknowledgement.
       cloud: { async read() { throw new Error('offline'); }, async write() { throw new Error('offline'); } },

@@ -106,7 +106,21 @@ touch targets, focused directions or calibrated tilt to the actual profile-sized
 paddle, retaining its current position after cancellation. A playfield tap serves,
 continues or retries according to the current phase. It owns no listener, clock,
 sensor implementation or input queue.
-Serve `tests/fixtures/prism-play.html` with the installed Vite development server:
+The existing main `cd.yml` **pack** phase also builds a separate authenticated
+review artifact after exact-main CI and complete validation, using the
+`production` environment. `npm run build:review` compiles this same fixture into
+`output/review/`: HTML, CSS, JavaScript, notices and a source/run-bound SHA-256
+inventory. The command requires `GITHUB_SHA`, `GITHUB_RUN_ID` and
+`GITHUB_RUN_ATTEMPT`; locally generated output is not a release deliverable.
+The site must verify the successful approved CD artifact before deployment and
+enforce current authenticated review access on every asset. It substitutes an
+opaque 64-character lowercase hex account scope for `__ARCADE_REVIEW_SCOPE__`;
+missing review context stops initialization. The review title is provisional,
+saves are local and account-separated, and public qualification remains open.
+See [the hosted review design](docs/design/prism-hosted-review.md) and
+[ADR 0008](docs/adrs/adr-0008-hosted-review-artifact.md).
+
+For local development, serve `tests/fixtures/prism-play.html` with the installed Vite development server:
 `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4175`.
 Open `/tests/fixtures/prism-play.html` to the private gallery. Play starts the
 standard campaign; Learn to play and Endless choose the other sessions. The game

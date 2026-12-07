@@ -138,6 +138,7 @@
     }
   },
   "scripts": {
+    "build:review": "node scripts/build-review-artifact.mjs",
     "build": "node scripts/build-package.mjs",
     "test": "vitest run && npm run test:privacy",
     "test:watch": "vitest",

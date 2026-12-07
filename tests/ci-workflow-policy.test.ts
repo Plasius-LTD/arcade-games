@@ -109,10 +109,8 @@ describe("release workflow trust boundaries", () => {
   });
 
   it("keeps dependency code out of the OIDC mutation job", () => {
-    const validationJob = cdWorkflow.slice(
-      cdWorkflow.indexOf("\n  validate_and_pack:"),
-      cdWorkflow.indexOf("\n  publish:"),
-    );
+    const validationJob = cdWorkflow.slice(cdWorkflow.indexOf("\n  validate_and_pack:") + 1)
+      .split(/\n {2}[a-z_]+:/u)[0];
     const publishJob = cdWorkflow.slice(cdWorkflow.indexOf("\n  publish:"));
 
     expect(validationJob).toContain("npm ci");
