@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Add a bounded, self-contained first-game review artifact to the existing
+  main/CD pack path in `production`, with source/run identity, file hashes,
+  bundled dependency notices and required account-scoped hosted recovery (#70).
+  This separate review delivery does not publish the game engine to npm or
+  qualify it for public launch.
+
 ## [0.1.3] - 2026-12-07
 
 - Adopt verified Glob 1.1.3 and its exact Minimatch 11.0.10 engine for build

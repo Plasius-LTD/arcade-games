@@ -156,6 +156,44 @@ jobs:
 
           echo "Queued tokenless publication of ${RELEASE_TAG} from ${EXPECTED_SHA}."
 
+  review_artifact:
+    if: inputs.phase == 'pack'
+    needs: validate_and_pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout validated source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Use approved Node runtime
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - name: Confirm validated main identity
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_commit_sha }}
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = refs/heads/main
+          test "${GITHUB_SHA}" = "${EXPECTED_SHA}"
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build bounded review artifact
+        run: npm run build:review
+      - name: Upload immutable review artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: arcade-review-${{ github.sha }}-${{ github.run_attempt }}
+          path: output/review/
+          if-no-files-found: error
+          retention-days: 30
+
   validate_and_pack:
     if: inputs.phase == 'publish' || inputs.phase == 'pack'
     runs-on: ubuntu-latest

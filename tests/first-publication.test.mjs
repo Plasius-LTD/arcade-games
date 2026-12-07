@@ -169,7 +169,7 @@ describe("shared registration workflow isolation", () => {
 
   for (const optIn of ["false", "true"]) {
     it(`never forwards obsolete opt-in ${optIn} through the actual dispatch shell`, () => {
-      const dispatch = workflow.split("      - name: Dispatch exact-main publish run\n")[1]?.split("\n  validate_and_pack:")[0] ?? "";
+      const dispatch = workflow.split("      - name: Dispatch exact-main publish run\n")[1]?.split(/\n {2}[a-z_]+:/u)[0] ?? "";
       const script = dispatch.split("        run: |\n")[1]?.split("\n").map(line => line.replace(/^ {10}/u, "")).join("\n");
       assert.ok(script);
       const directory = mkdtempSync(join(tmpdir(), "first-publication-dispatch-"));

@@ -6,6 +6,7 @@ import { createGameRuntime, type GameCheckpoint, type RuntimeOptions } from "@pl
 import { createSaveSession, type RecoveryStore, type SaveSessionOptions, type SaveState, type StageOutcome } from "@plasius/game-runtime/saves";
 import { createPrismSessionRules, type PrismSessionOptions, type PrismSessionState } from "../src/games/prism/session.js";
 import { createPrismInputMapper } from "../src/games/prism/controls.js";
+import { readPrismRecoveryIdentity } from "../src/games/prism/review.js";
 import { GAME_SCENE_LIMITS } from "@plasius/gpu-shared/game-scene";
 
 // Execute the development fixture's actual controller against in-memory ports.
@@ -16,7 +17,7 @@ const initial = (profile = "standard") => ({ profile, mode: "tutorial", attempt:
   core: { stageId: "pt-01", phase: "ready", score: 0, lives: 4, paddles: [{ slot: "local", x: 0, y: 0 }] } });
 
 function harness(defer = false, deferAudio = false, realPorts = false, recoveryOptions: {
-  checkpoint?: GameCheckpoint | null; state?: SaveState; deferLoad?: boolean; deferStage?: boolean;
+  checkpoint?: GameCheckpoint | null; state?: SaveState; deferLoad?: boolean; deferStage?: boolean; reviewDataset?: Record<string, string>;
   constructThrows?: boolean; loadRejects?: boolean; stageRejects?: boolean; stageStatus?: StageOutcome["status"]; local?: RecoveryStore;
 } = {}, viewport = { width: 960, height: 540, ratio: 1 }) {
   const ids = ["app", "gallery", "stage", "play", "learn", "endless", "menu", "back", "saved-game", "prompt", "problem", "mode", "profile", "new", "resume", "pause", "announcement", "board", "score", "lives", "phase", "lesson", "diagnostics", "launch", "continue", "retry", "sound", "sound-status", "save", "restore", "save-status", "tilt-enable", "tilt-centre", "tilt-off", "tilt-status"];
@@ -77,7 +78,7 @@ function harness(defer = false, deferAudio = false, realPorts = false, recoveryO
     async resume() { audioObservation.resumes++; this.state = "running"; }, async close() { audioObservation.closes++; this.state = "closed"; },
   };
   runInNewContext(script, {
-    document: { get visibilityState() { return visibility.visibilityState; }, get activeElement() { return focus.activeElement; }, getElementById: (id: string) => elements[id], querySelector: () => canvas, querySelectorAll: () => [],
+    document: { documentElement: { dataset: recoveryOptions.reviewDataset }, get visibilityState() { return visibility.visibilityState; }, get activeElement() { return focus.activeElement; }, getElementById: (id: string) => elements[id], querySelector: () => canvas, querySelectorAll: () => [],
       addEventListener: (name: string, callback: () => void) => events.set(`document:${name}`, callback),
       removeEventListener: (name: string) => events.delete(`document:${name}`) },
     window: { devicePixelRatio: viewport.ratio, addEventListener: (name: string, callback: () => void) => events.set(name, callback),
@@ -99,7 +100,7 @@ function harness(defer = false, deferAudio = false, realPorts = false, recoveryO
     ResizeObserver: class { observe() {} disconnect() { disconnected = true; } },
     createBrowserGameControls: (_surface: unknown, options?: { gestures?: boolean }) => { gestures = options?.gestures === true; return controls; },
     createBrowserGameTilt: () => tilt,
-    createPrismInputMapper,
+    createPrismInputMapper, readPrismRecoveryIdentity,
     // Normalize VM-realm data at the test boundary; production uses one browser realm.
     createPrismSessionRules: (options: PrismSessionOptions) => realPorts ? createPrismSessionRules(structuredClone(options)) : ({
       gameId: "prism-breaker", rulesVersion: "1.0.0", contentVersion: "1.0.0",
@@ -143,6 +144,21 @@ function harness(defer = false, deferAudio = false, realPorts = false, recoveryO
     actualRuntime: () => actualRuntime!, starts: () => starts, disconnected: () => disconnected };
 }
 const settle = () => new Promise<void>(resolve => setImmediate(resolve));
+
+describe("hosted review context", () => {
+  it("uses the host's account scope in the actual browser controller and never reads the development slot", async () => {
+    const first = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "a".repeat(64) } });
+    const second = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "b".repeat(64) } });
+    await settle();
+    expect(first.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-review-v1", timeoutMs: 2000 }]);
+    expect(first.recovery.options[0]!.scope).toBe(`review-${"a".repeat(64)}`);
+    expect(second.recovery.options[0]!.scope).toBe(`review-${"b".repeat(64)}`);
+    first.events.get("pagehide")!(); second.events.get("pagehide")!();
+  });
+  it("stops controller initialization if a hosted page lacks its validated context", () => {
+    expect(() => harness(false, false, true, { reviewDataset: { arcadeReview: "1" } })).toThrow("Review context unavailable");
+  });
+});
 
 describe("context-sensitive touch and optional tilt", () => {
   const centred = async (page: ReturnType<typeof harness>) => {
