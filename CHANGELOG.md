@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-07
+
 - Adopt verified Glob 1.1.3 and its exact Minimatch 11.0.10 engine for build
   consumers, retaining full matcher-removal scans and option-isolation controls.
 
@@ -159,7 +161,8 @@
 - Establish schema-baseline governance, public legal templates and the tracked
   lazy catalogue/content design, with all games explicitly unqualified (#1).
 
-[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/arcade-games/compare/v0.1.3...HEAD
 [0.1.0]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.0
 [0.1.1]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.1
 [0.1.2]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.2
+[0.1.3]: https://github.com/Plasius-LTD/arcade-games/releases/tag/v0.1.3
