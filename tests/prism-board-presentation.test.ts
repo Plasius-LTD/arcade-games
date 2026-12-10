@@ -1,0 +1,85 @@
+import { expect, it } from "vitest";
+import { parseGameSceneSnapshot } from "@plasius/gpu-shared/game-scene";
+import { readPrismBoardChallenge, readPrismBoardEndless } from "../src/games/prism/board.js";
+import { createPrismRules } from "../src/games/prism/rules.js";
+import { createPrismPresentation } from "../src/games/prism/presentation.js";
+import { PRISM_BOARD_SCENE_SCALE as SCALE } from "../src/games/prism/board-viewport.js";
+
+function project(point: number[], eye: readonly number[], target: readonly number[], fov: number, aspect: number) {
+  const vector = target.map((n, i) => n - eye[i]!); const length = Math.hypot(...vector);
+  const forward = vector.map(n => n / length), right = [1, 0, 0], up = [0, -forward[2]!, forward[1]!];
+  const relative = point.map((n, i) => n - eye[i]!);
+  const dot = (v: number[]) => v.reduce((s, n, i) => s + n * relative[i]!, 0);
+  const depth = dot(forward), height = depth * Math.tan(fov * Math.PI / 360);
+  return { x: dot(right) / height / aspect, y: dot(up) / height, depth };
+}
+
+it("shows the entire board from above in portrait, phone and landscape views", () => {
+  const stage = readPrismBoardChallenge("pbc-01");
+  const rules = createPrismRules(stage, ["p1"], "standard"), view = createPrismPresentation(stage, ["p1"], "standard");
+  for (const aspect of [0.4, 390 / 844, 1024 / 1318, 1366 / 976, 3]) {
+    const scene = view.project(rules.initialState(), aspect); expect(parseGameSceneSnapshot(scene)).toEqual(scene);
+    expect(scene.camera.eye[1]).toBeGreaterThan(5);
+    for (const x of [-7.3, 7.3]) for (const z of [-9.3, 9.3]) {
+      const p = project([x * SCALE, 0, z * SCALE], scene.camera.eye, scene.camera.target, scene.camera.fov, aspect);
+      expect(p.depth).toBeGreaterThan(0); expect(Math.abs(p.x)).toBeLessThan(0.95); expect(Math.abs(p.y)).toBeLessThan(0.95);
+    }
+    const paddle = scene.instances.find(i => i.id === "paddle-0")!;
+    const brick = scene.instances.find(i => i.id.startsWith("target-"))!;
+    expect(project([...paddle.position], scene.camera.eye, scene.camera.target, scene.camera.fov, aspect).y)
+      .toBeLessThan(project([...brick.position], scene.camera.eye, scene.camera.target, scene.camera.fov, aspect).y);
+  }
+});
+
+it("uses solid colourful pieces, a visible ball and direction cue rather than a surrounding wire chamber", () => {
+  const stage = readPrismBoardChallenge("pbc-30"), rules = createPrismRules(stage, ["p1", "p2"], "standard");
+  const view = createPrismPresentation(stage, ["p1", "p2"], "standard");
+  const meshes = view.readMeshes(), state = rules.step(rules.initialState(), [{ slot: "p1", x: 0, y: 0, launch: true }]);
+  const scene = view.project(state);
+  expect(meshes.some(m => m.id === "board")).toBe(true); expect(meshes.some(m => m.id === "arena")).toBe(false);
+  expect(scene.instances.some(i => i.id === "ball-shadow")).toBe(true);
+  expect(scene.instances.some(i => i.id.startsWith("ball-trail"))).toBe(true);
+  const colours = new Set(meshes.filter(m => m.id.startsWith("target-")).map(m => [...m.vertices.subarray(6, 9)].join(",")));
+  expect(colours.size).toBeGreaterThan(2);
+  for (const mesh of meshes) {
+    expect([...mesh.vertices].every(Number.isFinite)).toBe(true);
+    expect(mesh.vertices.length % 36).toBe(0);
+  }
+  meshes[0]!.vertices.fill(NaN); expect([...view.readMeshes()[0]!.vertices].every(Number.isFinite)).toBe(true);
+});
+
+it("keeps all barrier, current, armour and relay cues in the actual board scene", () => {
+  for (let round = 0; round < 24; round++) {
+    const { stage } = readPrismBoardEndless({ type: "prismEndlessRecipe", version: "1.0.0", round, choice: round % 8 });
+    const rules = createPrismRules(stage, ["p1"], "expert"), view = createPrismPresentation(stage, ["p1"], "expert");
+    const state = rules.initialState(), scene = view.project(state);
+    expect(parseGameSceneSnapshot(scene)).toEqual(scene);
+    expect(scene.instances.filter(i => i.id.startsWith("target-")).length).toBe(stage.targets.length);
+    expect(scene.instances.filter(i => i.id.startsWith("health-")).length).toBe(stage.targets.reduce((sum, t) => sum + t.health, 0));
+    expect(scene.instances.filter(i => i.id.startsWith("field-")).length).toBe(stage.fields.length);
+    expect(scene.instances.filter(i => i.id.startsWith("barrier-")).length).toBe(stage.barriers.length);
+    for (const aspect of [NaN, 0.39, 3.01]) expect(() => view.project(state, aspect)).toThrow("invalid-prism-viewport");
+    expect(() => view.project({})).toThrow();
+  }
+});
+
+it("bounds impact feedback, removes cleared gates and resets cosmetics on replay or reduced motion", () => {
+  const stage = readPrismBoardChallenge("pbc-30"), rules = createPrismRules(stage, ["p1"], "standard");
+  const view = createPrismPresentation(stage, ["p1"], "standard"), initial = rules.initialState();
+  view.project(initial);
+  // A valid terminal fixture tests presentation history, not completion reachability.
+  const cleared = structuredClone(initial);
+  cleared.tick = 100; cleared.phase = "stage-complete";
+  cleared.health.forEach(h => { h.remaining = 0; });
+  cleared.hits = stage.targets.reduce((sum, t) => sum + t.health, 0);
+  cleared.score = stage.targets.reduce((sum, t) => sum + 100 + 25 * (t.health - 1), 0);
+  const hit = view.project(cleared), sparks = (scene: typeof hit) => scene.instances.filter(i => i.id.startsWith("impact-"));
+  expect(sparks(hit)).toHaveLength(48);
+  expect(hit.instances.some(i => /^(target|health|barrier)-/.test(i.id))).toBe(false);
+  expect(view.project(cleared)).toEqual(hit);
+  expect(sparks(view.project({ ...cleared, tick: 124 }))).toHaveLength(0);
+  view.project(initial); expect(sparks(view.project(cleared))).toHaveLength(48);
+  expect(sparks(view.project(initial))).toHaveLength(0);
+  expect(sparks(view.project(cleared, 1, { reducedMotion: true }))).toHaveLength(0);
+  expect(sparks(createPrismPresentation(stage, ["p1"], "standard").project(cleared))).toHaveLength(0);
+});

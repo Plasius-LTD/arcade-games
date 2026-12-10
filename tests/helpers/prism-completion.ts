@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createPrismRules, PRISM_PROFILES, type PrismIntent, type PrismProfileId, type PrismStage, type PrismState } from "../../src/games/prism/rules.js";
+import { createPrismRules, PRISM_PROFILES, PRISM_BOARD_WORLD, type PrismIntent, type PrismProfileId, type PrismStage, type PrismState } from "../../src/games/prism/rules.js";
 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -19,6 +19,9 @@ export function completePrismChallenge(stage: PrismStage, profileId: PrismProfil
   contentSha256: string; inputsSha256: string; finalSha256: string; ticks: number; final: PrismState;
 } {
   const profile = PRISM_PROFILES[profileId], rules = createPrismRules(stage, slots, profileId);
+  const board = stage.layout === "board", radius = PRISM_BOARD_WORLD.ballRadius;
+  const returnZ = board ? PRISM_BOARD_WORLD.paddleZ + PRISM_BOARD_WORLD.paddleHalfDepth + radius : -9.57;
+  const ballXLimit = board ? 7 - radius : 6.82, ballYLimit = board ? 5 - radius : 4.82;
   const xLimit = 7 - profile.paddleX, yLimit = 5 - profile.paddleY;
   const intentions = createHash("sha256");
   let state = rules.initialState(), targetIndex = 0, lastHits = -1;
@@ -30,20 +33,20 @@ export function completePrismChallenge(stage: PrismStage, profileId: PrismProfil
     const desired = centre(remaining[targetIndex % remaining.length]!);
     const bank = banks[Math.floor(targetIndex / remaining.length) % banks.length]!;
     if (state.phase !== "ready") {
-      if (bank[0]) desired[0] = bank[0] * 13.64 - desired[0]!;
-      if (bank[1]) desired[1] = bank[1] * 9.64 - desired[1]!;
-      if (bank[2]) desired[2] = 27.64 - desired[2]!;
+      if (bank[0]) desired[0] = bank[0] * (board ? 2 * ballXLimit : 13.64) - desired[0]!;
+      if (bank[1] && !board) desired[1] = bank[1] * 9.64 - desired[1]!;
+      if (bank[2]) desired[2] = (board ? 2 * (PRISM_BOARD_WORLD.maximum[2] - radius) : 27.64) - desired[2]!;
     }
     let x = state.paddles[0]!.x, y = state.paddles[0]!.y, launch = false, active = slots[0]!;
     if (state.phase === "ready") {
       x = clamp(desired[0]!, xLimit); y = clamp(desired[1]!, yLimit);
       launch = Math.hypot(x - state.paddles[0]!.x, y - state.paddles[0]!.y) < 0.05 && !state.paddles[0]!.pressed && state.paddles[0]!.armed;
     } else if (state.ball.velocity[2] < 0) {
-      const seconds = (-9.57 - state.ball.position[2]) / state.ball.velocity[2];
-      const impactX = fold(state.ball.position[0] + state.ball.velocity[0] * seconds, 6.82);
-      const impactY = fold(state.ball.position[1] + state.ball.velocity[1] * seconds, 4.82);
+      const seconds = (returnZ - state.ball.position[2]) / state.ball.velocity[2];
+      const impactX = fold(state.ball.position[0] + state.ball.velocity[0] * seconds, ballXLimit);
+      const impactY = fold(state.ball.position[1] + state.ball.velocity[1] * seconds, ballYLimit);
       if (slots.length === 2 && impactX >= 0) active = slots[1]!;
-      const distance = desired[2]! + 9.57;
+      const distance = desired[2]! - returnZ;
       x = clamp(impactX - clamp((desired[0]! - impactX) / distance, 0.78) * profile.paddleX / 0.85, xLimit);
       y = clamp(impactY - clamp((desired[1]! - impactY) / distance, 0.78) * profile.paddleY / 0.85, yLimit);
     }

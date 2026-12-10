@@ -2,14 +2,28 @@
 
 Lazy catalogue and original spatial game content contracts for the Plasius arcade.
 
+The current private review uses the [readable board design](docs/design/prism-readable-board.md):
+an elevated whole-board view, horizontal paddle, planar ball, solid original
+bricks, shadow/trail and bounded hit feedback. Thirty campaign formations, six
+lessons and bounded endless layouts replace the rejected depth-catching chamber.
+Direct touch follows the visible paddle projection in portrait and landscape;
+contextual taps and optional calibrated horizontal tilt use game-runtime 0.3.0.
+Board sessions use rules/content identity 2.0.0 and separate manual local recovery
+storage, preserving earlier preview saves. See [ADR 0009](docs/adrs/adr-0009-readable-board-gameplay.md).
+Delivery remains the authenticated main/CD/production review artifact; public
+npm entries contain metadata only. Physical iPad, human depth and finished
+name/rights qualification remain open.
+
+The legacy chamber implementation and regression evidence below are retained for
+compatibility. They do not describe the current playable review or qualify it.
+
 Prism's private source now includes six original tutorial lessons, separate from
 its thirty authored campaign stages. Tests complete every lesson in all three
 profiles and solo/co-op using real bounded rule inputs, with exact save/restore
 equality and native scene projection. This is automated content evidence; the
 interactive tutorial host, touch prompts, translations and human/device review
 remain required. Tutorial code is excluded from all public package entries.
-This package is under development and unpublished. No game is playable or
-qualified by these catalogue records. The 24-title programme can launch in
+No game is playable or qualified by the published catalogue alone. The 24-title programme can launch in
 explicit qualified batches. Every selected game requires its complete implementation,
 rights clearance and human/device/online evidence before public admission.
 

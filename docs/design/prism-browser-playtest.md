@@ -1,5 +1,13 @@
 # Private Prism browser playtest
 
+## Current gameplay correction
+
+The [readable-board design](prism-readable-board.md) and ADR 0009 supersede the
+chamber gameplay described below. The same gallery/controller selects board
+layout in every mode, horizontal touch/tilt and shared viewport projection.
+Whole-board framing, new content and version-2 save isolation define the current
+candidate. Historical chamber completion evidence is not board evidence.
+
 ## Product experience correction — 2 December 2026
 
 The owner will review on an iPad, but first requires a game experience instead of

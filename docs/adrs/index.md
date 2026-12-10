@@ -9,3 +9,4 @@
 
 - [ADR 0007: Preserve reserved npm versions](adr-0007-npm-version-reservations.md)
 - [ADR 0008: Hosted review artifact](adr-0008-hosted-review-artifact.md)
+- [ADR 0009: Readable board gameplay](adr-0009-readable-board-gameplay.md)

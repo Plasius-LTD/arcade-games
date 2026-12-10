@@ -10,6 +10,8 @@ export interface PrismBarrier { id: string; bounds: PrismBox; motion: PrismMotio
 /** Authoring geometry, not evidence of solvability or launch qualification. */
 export interface PrismStage {
   type: "prismStage"; version: "1.0.0"; id: string;
+  /** Board play is constrained to X/Z; omitted retains the earlier private chamber. */
+  layout?: "board";
   targets: PrismTarget[]; barriers: PrismBarrier[];
   fields: { id: string; bounds: PrismBox; force: PrismVector }[];
 }
@@ -44,14 +46,19 @@ export const PRISM_WORLD = Object.freeze({
   minimum: Object.freeze([-7, -5, -13] as const), maximum: Object.freeze([7, 5, 14] as const),
   tickSeconds: 1 / 60, ballRadius: 0.18, paddleZ: -10, paddleHalfDepth: 0.25,
 });
-const DT = PRISM_WORLD.tickSeconds, RADIUS = PRISM_WORLD.ballRadius, PADDLE_Z = PRISM_WORLD.paddleZ, SEPARATION = 0.0001;
+/** A compact table makes the entire ball path readable on tablet and phone. */
+export const PRISM_BOARD_WORLD = Object.freeze({
+  ...PRISM_WORLD,
+  minimum: Object.freeze([-7, -5, -9] as const), maximum: Object.freeze([7, 5, 9] as const),
+  ballRadius: 0.22, paddleZ: -7,
+});
+const DT = PRISM_WORLD.tickSeconds, SEPARATION = 0.0001;
 const MAX_TICK = 0x7fffffff, CONTACT_LIMIT = 8, MAX_BYTES = 64 * 1024;
-const ARENA_MIN = PRISM_WORLD.minimum, ARENA_MAX = PRISM_WORLD.maximum;
 const number = (min: number, max: number) => field.number().validator(n => Number.isFinite(n) && n >= min && n <= max);
 const vector = (min: number, max: number) => field.array(number(min, max)).min(3).max(3);
 const bounds = () => field.object({ min: vector(-14, 14), max: vector(-14, 14) });
 const stageSchema = createSchema({
-  id: slug(),
+  id: slug(), layout: field.string().enum(["board"]).optional(),
   targets: field.array(field.object({ id: slug(), bounds: bounds(), health: integer(1, 2), opens: field.array(slug()).max(12) })).min(1).max(96),
   barriers: field.array(field.object({ id: slug(), bounds: bounds(), motion: field.object({ axis: integer(0, 1), travel: number(0.1, 8),
     periodTicks: integer(120, 7200), phaseTicks: integer(0, 7199) }).optional() })).max(12),
@@ -75,8 +82,8 @@ const dot = (a: readonly number[], b: readonly number[]) => a[0]! * b[0]! + a[1]
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const compareId = (a: { id: string }, b: { id: string }) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
-function validBox(box: PrismBox) {
-  const min = [-6.6, -4.6, -6], max = [6.6, 4.6, 13.6];
+function validBox(box: PrismBox, board = false) {
+  const min = [-6.6, -4.6, -6], max = [6.6, 4.6, board ? 8.6 : 13.6];
   return box.min.every((n, axis) => n >= min[axis]! && box.max[axis]! <= max[axis]! && box.max[axis]! - n >= 0.05);
 }
 
@@ -84,14 +91,18 @@ function validBox(box: PrismBox) {
 export function parsePrismStage(raw: unknown): PrismStage {
   const stage = parseRecord<PrismStage>(raw, stageSchema, MAX_BYTES);
   const objects = [...stage.targets, ...stage.barriers, ...stage.fields];
-  if (!distinct(objects.map(o => o.id)) || objects.some(o => !validBox(o.bounds))) throw new TypeError("invalid-prism-stage");
+  if (!distinct(objects.map(o => o.id)) || objects.some(o => !validBox(o.bounds, stage.layout === "board"))) throw new TypeError("invalid-prism-stage");
+  if (stage.layout === "board" && (objects.some(o => o.bounds.min[1] > -PRISM_BOARD_WORLD.ballRadius || o.bounds.max[1] < PRISM_BOARD_WORLD.ballRadius)
+    || stage.fields.some(f => f.force[1] !== 0) || stage.barriers.some(b => b.motion?.axis === 1))) {
+    throw new TypeError("invalid-prism-board-plane");
+  }
   stage.barriers.forEach(b => { b.motion ??= null; });
   const solids = [...stage.targets.map(t => t.bounds), ...stage.barriers.map(b => {
     if (!b.motion) return b.bounds;
     const m = b.motion, envelope = structuredClone(b.bounds);
     if (m.periodTicks % 2 || m.phaseTicks >= m.periodTicks) throw new TypeError("invalid-prism-motion");
     envelope.max[m.axis] += m.travel;
-    if (!validBox(envelope)) throw new TypeError("invalid-prism-motion");
+    if (!validBox(envelope, stage.layout === "board")) throw new TypeError("invalid-prism-motion");
     return envelope;
   })];
   if (solids.some((a, i) => solids.slice(i + 1).some(b => intersectAabbs(a, b)))) throw new TypeError("overlapping-prism-solids");
@@ -129,15 +140,19 @@ function withSpeed(vector: PrismVector, speed: number, zSign: number): PrismVect
 type Surface = { id: string; kind: "wall" | "drain" | "target" | "barrier" | "paddle";
   bounds: PrismBox; velocity: PrismVector; index: number };
 const still: PrismVector = [0, 0, 0];
-const wallSurfaces: Surface[] = [0, 1, 2].flatMap(axis => [-1, 1].map(side => {
-  const min: PrismVector = [-8, -6, -14], max: PrismVector = [8, 6, 15];
-  if (side < 0) max[axis] = ARENA_MIN[axis]!; else min[axis] = ARENA_MAX[axis]!;
+function createWalls(world: typeof PRISM_WORLD | typeof PRISM_BOARD_WORLD): Surface[] { return [0, 1, 2].flatMap(axis => [-1, 1].map(side => {
+  const min = world.minimum.map(n => n - 1) as PrismVector, max = world.maximum.map(n => n + 1) as PrismVector;
+  if (side < 0) max[axis] = world.minimum[axis]!; else min[axis] = world.maximum[axis]!;
   return { id: `wall-${axis}-${side}`, kind: axis === 2 && side < 0 ? "drain" as const : "wall" as const, bounds: { min, max }, velocity: still, index: axis };
-}));
+})); }
+const legacyWalls = createWalls(PRISM_WORLD), boardWalls = createWalls(PRISM_BOARD_WORLD);
 
 /** Internal single-stage rules. No public bundle, clock, browser, storage, I/O or authority. */
 export function createPrismRules(rawStage: unknown, rawSlots: readonly string[], profileId: PrismProfileId) {
   const stage = parsePrismStage(rawStage);
+  const world = stage.layout === "board" ? PRISM_BOARD_WORLD : PRISM_WORLD;
+  const { ballRadius: RADIUS, paddleZ: PADDLE_Z, minimum: ARENA_MIN, maximum: ARENA_MAX } = world;
+  const wallSurfaces = stage.layout === "board" ? boardWalls : legacyWalls;
   if (!Array.isArray(rawSlots) || rawSlots.length < 1 || rawSlots.length > 2 || !distinct([...rawSlots])
     || rawSlots.some(s => typeof s !== "string" || !/^[a-zA-Z0-9_-]{1,32}$/.test(s))
     || !Object.hasOwn(PRISM_PROFILES, profileId)) throw new TypeError("invalid-prism-options");
@@ -154,6 +169,8 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
 
   function parseState(raw: unknown): PrismState {
     const state = parseRecord<PrismState>(raw, stateSchema, MAX_BYTES);
+    if (stage.layout === "board" && (state.paddles.some(p => p.y !== 0)
+      || state.ball.position[1] !== 0 || state.ball.velocity[1] !== 0)) throw new TypeError("invalid-prism-board-state");
     if (state.stageId !== stage.id || state.profile !== profileId || state.paddles.length !== slots.length
       || state.paddles.some((p, i) => p.slot !== slots[i] || Math.abs(p.x) > xLimit || Math.abs(p.y) > yLimit || (p.armed && p.pressed))
       || state.health.length !== stage.targets.length || state.health.some((h, i) => h.id !== stage.targets[i]!.id || h.remaining > stage.targets[i]!.health)
@@ -210,7 +227,7 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
     let launch = false;
     for (const command of commands) {
       const paddle = state.paddles.find(p => p.slot === command.slot)!;
-      const dx = command.x * xLimit - paddle.x, dy = command.y * yLimit - paddle.y;
+      const dx = command.x * xLimit - paddle.x, dy = stage.layout === "board" ? 0 : command.y * yLimit - paddle.y;
       const distance = Math.hypot(dx, dy), amount = Math.min(1, (14 * DT) / (distance || 1));
       paddle.x += dx * amount; paddle.y += dy * amount;
       if (!command.launch) paddle.armed = true;
@@ -221,7 +238,8 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
     if (state.phase === "ready") {
       state.ball.position = attached(state.paddles[0]!);
       if (!launch) return state;
-      state.phase = "playing"; state.ball.velocity = [0, 0, profile.speed];
+      state.phase = "playing"; state.ball.velocity = stage.layout === "board"
+        ? withSpeed([0.22, 0, 1], profile.speed, 1) : [0, 0, profile.speed];
       events?.push({ kind: "launch" });
     }
     const force: PrismVector = [0, 0, 0];

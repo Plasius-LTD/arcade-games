@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Replace the private review's depth-catching chamber with a readable whole-board
+  brick breaker: horizontal paddle, planar ball, solid original pieces, thirty
+  formations, six lessons and bounded endless layouts. Align touch with the
+  rendered board, retain contextual tap/tilt, and isolate version-2 manual saves
+  without overwriting prior preview data. Preserve the released Plasius stack
+  and authenticated CD review route (#2).
+
 - Add a bounded, self-contained first-game review artifact to the existing
   main/CD pack path in `production`, with source/run identity, file hashes,
   bundled dependency notices and required account-scoped hosted recovery (#70).
