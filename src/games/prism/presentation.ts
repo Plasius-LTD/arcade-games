@@ -1,51 +1,16 @@
 import type { GameSceneMesh, GameSceneSnapshot, GameSceneInstance } from "@plasius/gpu-shared/game-scene";
 import { createPrismRules, parsePrismStage, prismBarrierAt, PRISM_PROFILES, PRISM_WORLD,
-  type PrismBox, type PrismProfileId, type PrismVector } from "./rules.js";
+  type PrismProfileId, type PrismVector } from "./rules.js";
 
 // Original game-owned mesh authoring. GPU transforms, validation, scheduling and
 // disposal belong to the published shared game-scene adapter, not this module.
-type Colour = readonly [number, number, number];
+import { add, cross, triangle, cuboid, frame, centre, halfSize, instance, type Colour } from "./geometry.js";
+import { createPrismBoardPresentation } from "./board-presentation.js";
 const colours = {
   arena: [0.16, 0.24, 0.34], target: [0.035, 0.35, 0.62], relay: [0.3, 0.06, 0.55],
   barrier: [0.08, 0.13, 0.22], gate: [0.5, 0.25, 0.02], field: [0.06, 0.27, 0.21],
   ball: [1, 0.94, 0.52], mark: [0.94, 0.96, 1], a: [0.12, 0.52, 0.92], b: [0.9, 0.3, 0.06],
 } satisfies Record<string, Colour>;
-const add = (a: readonly number[], b: readonly number[], amount = 1): PrismVector =>
-  [a[0]! + b[0]! * amount, a[1]! + b[1]! * amount, a[2]! + b[2]! * amount];
-const cross = (a: readonly number[], b: readonly number[]): PrismVector =>
-  [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
-const mirror = ([x, y, z]: readonly number[]): PrismVector => [x!, y!, -z!];
-const centre = (bounds: PrismBox): PrismVector => bounds.min.map((v, i) => (v + bounds.max[i]!) / 2) as PrismVector;
-const halfSize = (bounds: PrismBox): PrismVector => bounds.min.map((v, i) => (bounds.max[i]! - v) / 2) as PrismVector;
-
-function triangle(output: number[], a: PrismVector, b: PrismVector, c: PrismVector, colour: Colour) {
-  // Logical forward becomes native -Z; reverse winding with the reflection.
-  const points = [mirror(a), mirror(c), mirror(b)];
-  const n = cross(add(points[1]!, points[0]!, -1), add(points[2]!, points[0]!, -1));
-  const length = Math.hypot(...n), normal = n.map(v => v / length);
-  for (const point of points) output.push(...point, ...normal, ...colour, 0.65, 0.05, 0);
-}
-
-function cuboid(output: number[], origin: PrismVector, half: PrismVector, colour: Colour) {
-  const points = Array.from({ length: 8 }, (_, i) => origin.map((v, axis) => v + half[axis]! * ((i & (1 << axis)) ? 1 : -1)) as PrismVector);
-  for (const [a, b, c, d] of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3]]) {
-    triangle(output, points[a!]!, points[b!]!, points[c!]!, colour);
-    triangle(output, points[a!]!, points[c!]!, points[d!]!, colour);
-  }
-}
-
-function frame(output: number[], origin: PrismVector, half: PrismVector, thickness: number, colour: Colour) {
-  for (let axis = 0; axis < 3; axis++) {
-    const across = (axis + 1) % 3, vertical = (axis + 2) % 3;
-    for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      const at: PrismVector = [...origin], size: PrismVector = [thickness, thickness, thickness];
-      at[across]! += a * (half[across]! - thickness); at[vertical]! += b * (half[vertical]! - thickness);
-      size[axis] = half[axis]!;
-      cuboid(output, at, size, colour);
-    }
-  }
-}
-
 function arrow(output: number[], force: PrismVector, length: number) {
   const magnitude = Math.hypot(...force);
   if (!magnitude) return;
@@ -60,14 +25,11 @@ function arrow(output: number[], force: PrismVector, length: number) {
   triangle(output, ring[0]!, ring[2]!, ring[3]!, colours.mark);
 }
 
-const instance = (id: string, meshId: string, position: PrismVector): GameSceneInstance => ({
-  id, meshId, position: mirror(position), scale: 1,
-  basis: { right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] },
-});
-
-/** Private pure projection; callers own runtime/authority, semantic UI and the released GPU adapter. */
+/** Private scene projection; callers own runtime/authority, semantic UI and the released GPU adapter. */
 export function createPrismPresentation(rawStage: unknown, slots: readonly string[], profileId: PrismProfileId) {
-  const stage = parsePrismStage(rawStage), rules = createPrismRules(stage, slots, profileId), profile = PRISM_PROFILES[profileId];
+  const stage = parsePrismStage(rawStage);
+  if (stage.layout === "board") return createPrismBoardPresentation(stage, slots, profileId);
+  const rules = createPrismRules(stage, slots, profileId), profile = PRISM_PROFILES[profileId];
   const prepared: GameSceneMesh[] = [];
   const mesh = (id: string, author: (output: number[]) => void) => {
     const output: number[] = []; author(output); prepared.push({ id, vertices: new Float32Array(output) });

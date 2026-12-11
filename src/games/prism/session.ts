@@ -3,6 +3,7 @@ import { parseInput, type GameInput, type GameRules, type StepContext } from "@p
 import { distinct, exact, integer, parseRecord } from "../../validation.js";
 import { createPrismBankRules, prismBankTraceShape, type PrismBankTrace } from "./banks.js";
 import { listPrismChallenges, readPrismChallenge } from "./challenges.js";
+import { listPrismBoardChallenges, readPrismBoardChallenge, readPrismBoardLesson, readPrismBoardEndless } from "./board.js";
 import { generatePrismEndlessRoom, readPrismEndlessRoom, readPrismEndlessIdentity, prismEndlessRecipeShape, type PrismEndlessRecipe } from "./endless.js";
 import { projectPrismFeedback, type PrismFeedback } from "./feedback.js";
 import { prismStateShape, PRISM_PROFILES, type PrismProfileId, type PrismStage, type PrismState } from "./rules.js";
@@ -14,11 +15,13 @@ export interface PrismSessionOptions {
   profile: PrismProfileId;
   slots: readonly string[];
   startAt?: number;
+  layout?: "board";
 }
 /** Game-owned state only. The released runtime owns ticks, queues and entropy. */
 export interface PrismSessionState {
   type: "prismSessionState"; version: "1.0.0";
   mode: PrismSessionOptions["mode"]; profile: PrismProfileId; slots: string[];
+  layout?: "board";
   startAt: number; index: number; attempt: number; actions: number;
   core: PrismState | null; trace: PrismBankTrace | null;
   recipe: PrismEndlessRecipe | null; recent: string[]; feedback: PrismFeedback;
@@ -29,7 +32,7 @@ const modes = ["campaign", "tutorial", "endless"];
 const slot = () => field.string().pattern(/^[a-zA-Z0-9_-]{1,32}$/);
 const optionsShape = {
   mode: field.string().enum(modes), profile: field.string().enum(Object.keys(PRISM_PROFILES)),
-  slots: field.array(slot()).min(1).max(2), startAt: integer(1, 30),
+  slots: field.array(slot()).min(1).max(2), startAt: integer(1, 30), layout: field.string().enum(["board"]).optional(),
 };
 const optionsSchema = createSchema(optionsShape, "prismSessionOptions", exact);
 const identity = (type: string) => ({ type: field.string().enum([type]), version: field.string().enum(["1.0.0"]) });
@@ -64,13 +67,16 @@ export function parsePrismInput(raw: unknown): GameInput {
  */
 export function createPrismSessionRules(raw: PrismSessionOptions) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)
-    || Object.keys(raw).some(key => !["mode", "profile", "slots", "startAt"].includes(key))) throw new TypeError("invalid-prism-session-options");
+    || Object.keys(raw).some(key => !["mode", "profile", "slots", "startAt", "layout"].includes(key))) throw new TypeError("invalid-prism-session-options");
   const config = parseRecord<Required<PrismSessionOptions>>({ ...raw, startAt: raw.startAt === undefined ? 1 : raw.startAt,
     type: "prismSessionOptions", version: "1.0.0" }, optionsSchema, 4096);
   if (!distinct([...config.slots]) || (config.mode !== "campaign" && config.startAt !== 1)) throw new TypeError("invalid-prism-session-options");
   const slots = [...config.slots].sort(), first = config.startAt - 1;
-  const authored = config.mode === "campaign" ? listPrismChallenges().map(readPrismChallenge)
-    : config.mode === "tutorial" ? PRISM_TUTORIAL_IDS.map(id => readPrismTutorial(id).stage) : [];
+  const isBoard = config.layout === "board";
+  const authored = config.mode === "campaign"
+    ? isBoard ? listPrismBoardChallenges().map(readPrismBoardChallenge) : listPrismChallenges().map(readPrismChallenge)
+    : config.mode === "tutorial" ? isBoard ? Array.from({ length: 6 }, (_, index) => readPrismBoardLesson(index).stage)
+      : PRISM_TUTORIAL_IDS.map(id => readPrismTutorial(id).stage) : [];
   const last = config.mode === "endless" ? MAX_ROUND : authored.length - 1;
   // A single derived content cache is bounded, owns no progression and can be
   // discarded on restore. Never cache or trust an unparsed game state.
@@ -78,7 +84,7 @@ export function createPrismSessionRules(raw: PrismSessionOptions) {
   function board(index: number, recipe: PrismEndlessRecipe | null) {
     const key = `${index}:${recipe?.choice ?? "authored"}`;
     if (cache?.key === key) return cache;
-    const room = config.mode === "endless" ? readPrismEndlessRoom(recipe) : null;
+    const room = config.mode === "endless" ? (isBoard ? readPrismBoardEndless(recipe) : readPrismEndlessRoom(recipe)) : null;
     const stage = room?.stage ?? authored[index]!;
     cache = { key, stage, rules: createPrismBankRules(stage, slots, config.profile), roomKey: room?.key ?? null };
     return cache;
@@ -86,7 +92,7 @@ export function createPrismSessionRules(raw: PrismSessionOptions) {
   function parseState(value: unknown): PrismSessionState {
     const state = parseRecord<PrismSessionState>(value, stateSchema, 96 * 1024);
     state.core ??= null; state.trace ??= null; state.recipe ??= null; state.feedback.cue ??= null;
-    if (state.mode !== config.mode || state.profile !== config.profile || state.startAt !== config.startAt
+    if (state.mode !== config.mode || state.profile !== config.profile || state.startAt !== config.startAt || state.layout !== config.layout
       || state.slots.join("\0") !== slots.join("\0") || state.index < first || state.index > last
       || state.attempt < state.index - first + 1 || state.actions % 2 || !distinct(state.recent)) throw new TypeError("invalid-prism-session");
     if (config.mode === "endless") {
@@ -114,6 +120,7 @@ export function createPrismSessionRules(raw: PrismSessionOptions) {
   }
   function initialState(): PrismSessionState {
     const state: PrismSessionState = { type: "prismSessionState", version: "1.0.0", mode: config.mode, profile: config.profile,
+      ...(isBoard ? { layout: "board" as const } : {}),
       slots: [...slots], startAt: config.startAt, index: first, attempt: 1, actions: 0,
       core: null, trace: null, recipe: null, recent: [], feedback: silent() };
     return config.mode === "endless" ? state : enter(state, false);
@@ -155,11 +162,12 @@ export function createPrismSessionRules(raw: PrismSessionOptions) {
     const complete = core?.phase === "stage-complete";
     const phase = !core ? "preparing" : complete ? state.index === last ? "finished" : "complete" : core.phase;
     const priorScore = config.mode === "endless"
-      ? Math.min(state.index, 8) * 600 + Math.min(Math.max(state.index - 8, 0), 8) * 825 + Math.max(state.index - 16, 0) * 1050
+      ? Math.min(state.index, 8) * (isBoard ? 2400 : 600) + Math.min(Math.max(state.index - 8, 0), 8) * (isBoard ? 2550 : 825)
+        + Math.max(state.index - 16, 0) * (isBoard ? 2700 : 1050)
       : authored.slice(first, state.index).reduce((sum, stage) => sum + points(stage), 0);
     return { phase, boardId: core?.stageId ?? null, clears: state.index - first + (complete ? 1 : 0),
       score: priorScore + (core?.score ?? 0), attempt: state.attempt, bankHits: state.trace?.hits ?? 0 };
   }
-  return { gameId: "prism-breaker", rulesVersion: "1.0.0", contentVersion: "1.0.0", initialState, parseState, step, readBoard, inspect } satisfies
+  return { gameId: "prism-breaker", rulesVersion: isBoard ? "2.0.0" : "1.0.0", contentVersion: isBoard ? "2.0.0" : "1.0.0", initialState, parseState, step, readBoard, inspect } satisfies
     GameRules<PrismSessionState> & { readBoard: typeof readBoard; inspect: typeof inspect };
 }

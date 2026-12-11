@@ -6,6 +6,8 @@ import { createGameRuntime, type GameCheckpoint, type RuntimeOptions } from "@pl
 import { createSaveSession, type RecoveryStore, type SaveSessionOptions, type SaveState, type StageOutcome } from "@plasius/game-runtime/saves";
 import { createPrismSessionRules, type PrismSessionOptions, type PrismSessionState } from "../src/games/prism/session.js";
 import { createPrismInputMapper } from "../src/games/prism/controls.js";
+import { readPrismBoardLesson, readPrismBoardTitle } from "../src/games/prism/board.js";
+import { prismBoardPointerRange } from "../src/games/prism/board-viewport.js";
 import { readPrismRecoveryIdentity } from "../src/games/prism/review.js";
 import { GAME_SCENE_LIMITS } from "@plasius/gpu-shared/game-scene";
 
@@ -100,7 +102,7 @@ function harness(defer = false, deferAudio = false, realPorts = false, recoveryO
     ResizeObserver: class { observe() {} disconnect() { disconnected = true; } },
     createBrowserGameControls: (_surface: unknown, options?: { gestures?: boolean }) => { gestures = options?.gestures === true; return controls; },
     createBrowserGameTilt: () => tilt,
-    createPrismInputMapper, readPrismRecoveryIdentity,
+    createPrismInputMapper, readPrismRecoveryIdentity, readPrismBoardLesson, readPrismBoardTitle,
     // Normalize VM-realm data at the test boundary; production uses one browser realm.
     createPrismSessionRules: (options: PrismSessionOptions) => realPorts ? createPrismSessionRules(structuredClone(options)) : ({
       gameId: "prism-breaker", rulesVersion: "1.0.0", contentVersion: "1.0.0",
@@ -150,9 +152,9 @@ describe("hosted review context", () => {
     const first = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "a".repeat(64) } });
     const second = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "b".repeat(64) } });
     await settle();
-    expect(first.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-review-v1", timeoutMs: 2000 }]);
-    expect(first.recovery.options[0]!.scope).toBe(`review-${"a".repeat(64)}`);
-    expect(second.recovery.options[0]!.scope).toBe(`review-${"b".repeat(64)}`);
+    expect(first.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-review-v2", timeoutMs: 2000 }]);
+    expect(first.recovery.options[0]!.scope).toBe(`board-review-${"a".repeat(64)}`);
+    expect(second.recovery.options[0]!.scope).toBe(`board-review-${"b".repeat(64)}`);
     first.events.get("pagehide")!(); second.events.get("pagehide")!();
   });
   it("stops controller initialization if a hosted page lacks its validated context", () => {
@@ -173,7 +175,9 @@ describe("context-sensitive touch and optional tilt", () => {
     expect(page.actualRuntime().snapshot().state.core!.phase).toBe("playing");
     for (let frame = 0; frame < 10; frame++) page.actualRuntime().advance(50);
     const paddle = page.actualRuntime().snapshot().state.core!.paddles[0]!;
-    expect(paddle.x).toBeCloseTo(-0.6 * 6.1, 12); expect(paddle.y).toBeCloseTo(0.4 * 4.3, 12);
+    expect(paddle.x).toBe(-6.1); expect(paddle.y).toBe(0);
+    expect(page.actualRuntime().snapshot().state.layout).toBe("board");
+    expect(page.actualRuntime().checkpoint().rulesVersion).toBe("2.0.0");
     expect(html).not.toContain('aria-label="Alternative directional controls"');
     page.events.get("pagehide")!();
   });
@@ -220,10 +224,11 @@ describe("context-sensitive touch and optional tilt", () => {
     const page = harness(false, false, true); await settle(); page.elements.play!.onclick(); await settle(); page.elements.pause!.onclick();
     await centred(page); page.tilt.value = { x: 1, y: -0.5, rotation: 1 }; page.elements.resume!.onclick();
     page.actualRuntime().advance(50); const moved = page.actualRuntime().snapshot().state.core!.paddles[0]!;
-    expect(moved.x).toBeCloseTo(6.1 * 0.05, 12); expect(moved.y).toBeCloseTo(-4.3 * 0.025, 12);
-    page.controls.pointer = { x: -0.1, y: 0.1 }; page.actualRuntime().advance(100);
+    expect(moved.x).toBeCloseTo(6.1 * 0.05, 12); expect(moved.y).toBe(0);
+    page.controls.pointer = { x: -0.1, y: 0.1 };
+    for (let frame = 0; frame < 10; frame++) page.actualRuntime().advance(100);
     const touched = page.actualRuntime().snapshot().state.core!.paddles[0]!;
-    expect(touched.x).toBeCloseTo(-0.61, 12); expect(touched.y).toBeCloseTo(0.43, 12);
+    expect(touched.x).toBeCloseTo(-0.61 / prismBoardPointerRange(960 / 540, 0.9), 12); expect(touched.y).toBe(0);
     page.elements.pause!.onclick(); page.elements.save!.onclick(); await settle();
     expect(JSON.stringify(page.recovery.stages)).not.toMatch(/"(?:tilt|gesture|alpha|beta|gamma|rotation)"/);
     page.events.get("pagehide")!();
@@ -386,13 +391,13 @@ describe("gallery to immersive play", () => {
 describe("private local checkpoint recovery", () => {
   it("opens only the development slot, loads once and never writes on startup, play or a new session", async () => {
     const page = harness(); await settle();
-    expect(page.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-development-v1", timeoutMs: 2000 }]);
-    expect(page.recovery.options[0]).toMatchObject({ scope: "private-prism-playtest-v1", timeoutMs: 2000,
+    expect(page.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-development-v2", timeoutMs: 2000 }]);
+    expect(page.recovery.options[0]).toMatchObject({ scope: "private-prism-board-v2", timeoutMs: 2000,
       identity: { gameId: "prism-breaker", rulesVersion: "1.0.0", contentVersion: "1.0.0" } });
     expect(page.recovery.loads).toBe(1); expect(page.elements.save!.disabled).toBe(false); expect(page.elements.restore!.disabled).toBe(true);
     page.elements.resume!.onclick(); page.elements.pause!.onclick(); page.elements.new!.onclick(); await settle();
     expect(page.recovery.stages).toEqual([]); expect(page.recovery.loads).toBe(1);
-    await expect(page.recovery.options[0]!.cloud.read({ scope: "private-prism-playtest-v1", gameId: "prism-breaker" }, new AbortController().signal)).rejects.toThrow();
+    await expect(page.recovery.options[0]!.cloud.read({ scope: "private-prism-board-v2", gameId: "prism-breaker" }, new AbortController().signal)).rejects.toThrow();
   });
 
   it("acknowledges only committed saves and retains that checkpoint across new sessions", async () => {
@@ -465,19 +470,19 @@ describe("private local checkpoint recovery", () => {
       async read() { return structuredClone(record); },
       async write(_key, expected, value) { if (expected !== (record?.revision ?? null)) return { status: "conflict" }; record = { revision: (record?.revision ?? 0) + 1, value: structuredClone(value) }; return { status: "written", revision: record.revision }; },
     };
-    const rules = createPrismSessionRules({ mode: "campaign", profile: "expert", slots: ["local"] });
+    const rules = createPrismSessionRules({ mode: "campaign", profile: "expert", slots: ["local"], layout: "board" });
     const engine = createGameRuntime(rules, { seed: 37, players: ["local"] });
     expect(engine.enqueue({ type: "gameInput", version: "1.0.0", tick: 1, sequence: 1, playerId: "local", axes: { x: 0, y: 0, z: 0 }, buttons: 1 })).toBe("accepted");
     engine.advance(50); engine.pause();
     const checkpoint = engine.checkpoint(); engine.dispose();
-    const saved = createSaveSession({ scope: "private-prism-playtest-v1", identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local,
+    const saved = createSaveSession({ scope: "private-prism-board-v2", identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local,
       cloud: { async read() { throw new Error("offline"); }, async write() { throw new Error("offline"); } } });
     await saved.load(); expect(await saved.stage(checkpoint)).toEqual({ status: "stored" }); saved.dispose();
     const page = harness(false, false, true, { local }); await settle(); const previous = page.actualRuntime();
     expect(page.elements.restore!.disabled).toBe(false); page.elements.restore!.onclick(); await settle();
     expect(previous.status()).toBe("disposed"); expect(page.actualRuntime().checkpoint()).toEqual(checkpoint);
     expect(page.actualRuntime().status()).toBe("paused"); expect(page.elements.mode!.value).toBe("campaign"); expect(page.elements.profile!.value).toBe("expert");
-    expect(page.elements.announcement!.textContent).toBe("Chamber ready. Choose Resume to continue.");
+    expect(page.elements.announcement!.textContent).toBe("Board ready. Choose Resume to continue.");
     expect(page.starts()).toBe(0); expect(page.audioObservation.starts).toBe(0);
     page.events.get("pagehide")!();
   });
@@ -496,7 +501,7 @@ describe("private local checkpoint recovery", () => {
     first.events.get("pagehide")!(); second.events.get("pagehide")!();
   });
 
-  it.each([{ type: "gameRecoveryJournal", version: "9.0.0", scope: "private-prism-playtest-v1", gameId: "prism-breaker" }, { invalid: true }])(
+  it.each([{ type: "gameRecoveryJournal", version: "9.0.0", scope: "private-prism-board-v2", gameId: "prism-breaker" }, { invalid: true }])(
     "preserves future or corrupt recovery evidence through the real save contract", async value => {
       let writes = 0;
       const local: RecoveryStore = { async read() { return { revision: 1, value: structuredClone(value) }; }, async write() { writes++; return { status: "conflict" }; } };
@@ -517,7 +522,7 @@ describe("private browser scene handover", () => {
     expect(page.adapters[0]!.destroyed).toBe(true);
     expect(page.adapters[1]!.destroyed).toBe(false);
     expect(page.elements.resume!.disabled).toBe(false);
-    expect(page.elements.announcement!.textContent).toBe("Chamber ready. Resume, then tap to serve.");
+    expect(page.elements.announcement!.textContent).toBe("Board ready. Resume, then tap to serve.");
     expect(engine.status()).toBe("paused"); expect(page.starts()).toBe(0);
   });
 

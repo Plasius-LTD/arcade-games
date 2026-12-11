@@ -1,5 +1,10 @@
 # Prism Breaker implementation plan
 
+The owner-directed [readable-board correction](prism-readable-board.md) and
+[ADR 0009](../adrs/adr-0009-readable-board-gameplay.md) supersede this plan's
+frontal chamber gameplay for the current private review. Keep the historical
+rules and tests below as legacy compatibility evidence.
+
 Prepared 17 November 2026. Work: [arcade-games #2](https://github.com/Plasius-LTD/arcade-games/issues/2),
 [site Story #2423](https://github.com/Plasius-LTD/plasius-ltd-site/issues/2423),
 [Feature #2391](https://github.com/Plasius-LTD/plasius-ltd-site/issues/2391),

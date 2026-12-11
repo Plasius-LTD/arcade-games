@@ -4,6 +4,7 @@ import type { BrowserControlSample, BrowserTiltSample } from "@plasius/game-runt
 import { exact, integer, parseRecord } from "../../validation.js";
 import { PRISM_PROFILES, PRISM_WORLD, type PrismPaddle, type PrismProfileId } from "./rules.js";
 import { parsePrismInput } from "./session.js";
+import { prismBoardPointerRange } from "./board-viewport.js";
 
 const axis = () => field.number().validator(value => Number.isFinite(value) && value >= -1 && value <= 1);
 const sampleSchema = createSchema({
@@ -16,10 +17,12 @@ const actions = { preparing: 0, ready: 1, playing: 0, complete: 2, lost: 4, fini
 export interface PrismControlContext {
   phase: keyof typeof actions;
   tilt?: BrowserTiltSample | null;
+  boardAspect?: number;
 }
 const contextSchema = createSchema({
   phase: field.string().enum(Object.keys(actions)),
   tilt: field.object({ x: axis(), y: axis(), rotation: axis() }).optional(),
+  boardAspect: field.number().validator(value => Number.isFinite(value) && value >= 0.4 && value <= 3).optional(),
 }, "prismControlContext", exact);
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
@@ -44,15 +47,17 @@ export function createPrismInputMapper(profileId: PrismProfileId) {
     let context: PrismControlContext | undefined;
     if (rawContext !== undefined) {
       if (!rawContext || typeof rawContext !== "object" || Array.isArray(rawContext) || !Object.hasOwn(rawContext, "phase")
-        || Object.keys(rawContext).some(key => !["phase", "tilt"].includes(key))) throw new TypeError("invalid-prism-control-context");
+        || Object.keys(rawContext).some(key => !["phase", "tilt", "boardAspect"].includes(key))) throw new TypeError("invalid-prism-control-context");
       context = parseRecord<PrismControlContext>({ ...rawContext, type: "prismControlContext", version: "1.0.0" }, contextSchema, 1024);
     }
     if (paddle !== null && (!paddle || paddle.slot !== player.playerId
       || !Number.isFinite(paddle.x) || Math.abs(paddle.x) > xLimit
       || !Number.isFinite(paddle.y) || Math.abs(paddle.y) > yLimit)) throw new TypeError("invalid-prism-paddle");
     const dx = sample.direction.x || context?.tilt?.x || 0, dy = sample.direction.y || context?.tilt?.y || 0;
-    const x = sample.pointer?.x ?? (paddle?.x ?? 0) / xLimit + dx * PRISM_WORLD.tickSeconds;
-    const y = sample.pointer?.y ?? (paddle?.y ?? 0) / yLimit + dy * PRISM_WORLD.tickSeconds;
+    const boardAspect = context?.boardAspect, board = boardAspect != null;
+    const pointerRange = board ? prismBoardPointerRange(boardAspect, profile.paddleX) : 1;
+    const x = sample.pointer ? sample.pointer.x / pointerRange : (paddle?.x ?? 0) / xLimit + dx * PRISM_WORLD.tickSeconds;
+    const y = board ? 0 : sample.pointer?.y ?? (paddle?.y ?? 0) / yLimit + dy * PRISM_WORLD.tickSeconds;
     const tap = context && sample.gesture?.tap ? actions[context.phase] : 0;
     return parsePrismInput({ type: "gameInput", version: "1.0.0", tick, playerId: player.playerId,
       sequence: player.sequence + 1, axes: { x: clamp(x), y: clamp(y), z: 0 }, buttons: sample.buttons | tap });

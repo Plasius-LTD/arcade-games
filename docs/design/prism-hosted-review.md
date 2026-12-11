@@ -23,6 +23,11 @@ partitioned by the host-provided opaque account scope. Missing or malformed host
 scope must fail closed, not fall back to the local development slot. The scope is
 not an authentication token, and no checkpoint is uploaded or used for ranking.
 
+The readable-board correction uses rules/content identity 2.0.0 and recovery
+database `plasius-prism-board-review-v2` with scope `board-review-<account scope>`.
+Development uses `plasius-prism-board-development-v2` / `private-prism-board-v2`.
+Earlier chamber saves remain untouched in their previous databases/scopes.
+
 ## Approved delivery
 
 Extend only the existing main `.github/workflows/cd.yml` pack path. A separate
