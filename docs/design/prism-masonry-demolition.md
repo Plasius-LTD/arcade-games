@@ -1,0 +1,25 @@
+# Masonry demolition
+
+Owner direction: make paddle play feel like knocking bricks out of a wall or
+taking down a house. Existing task arcade-games#2, Feature site#2391 and stored
+game flag remain the delivery scope. The previous candidate was rejected.
+
+The first implementation is a visible masonry demolition sequence: an upright
+facade, individual terracotta blocks with mortar joints, cracks on surviving
+damaged bricks, and knocked-out pieces that tumble and fall. Keep the classic
+readable paddle/ball plane; depth communicates material and destruction rather
+than asking the player to catch an obscured approaching ball. Camera and input
+must agree. Use the published Plasius scene/runtime/physics/audio stack.
+
+Presentation debris is bounded and cosmetic, never a second physics authority.
+Repeat projection at one tick must be stable. Reset history on replay, restore
+or reduced motion; restored destroyed bricks must not explode again. Reduced
+motion keeps static cracks and holes but removes moving debris. Preserve ball
+visibility and rule/checkpoint identity. Test damage, removal, falling/rotation,
+expiry, repeated projections, reset and bounds before source changes.
+
+This slice does not claim support-driven building collapse, a finished house,
+ten-hour depth or production availability. Those need actual mechanics/content,
+game-feel review and approved delivery. Do not pad duration with repeated layouts.
+The prior completion pilot predicts exact returns and seeks target centres; its
+results establish reachability only, not human playability or duration.

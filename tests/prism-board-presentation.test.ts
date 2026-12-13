@@ -14,14 +14,14 @@ function project(point: number[], eye: readonly number[], target: readonly numbe
   return { x: dot(right) / height / aspect, y: dot(up) / height, depth };
 }
 
-it("shows the entire board from above in portrait, phone and landscape views", () => {
+it("keeps the upright facade and paddle fully framed in portrait, phone and landscape views", () => {
   const stage = readPrismBoardChallenge("pbc-01");
   const rules = createPrismRules(stage, ["p1"], "standard"), view = createPrismPresentation(stage, ["p1"], "standard");
   for (const aspect of [0.4, 390 / 844, 1024 / 1318, 1366 / 976, 3]) {
     const scene = view.project(rules.initialState(), aspect); expect(parseGameSceneSnapshot(scene)).toEqual(scene);
-    expect(scene.camera.eye[1]).toBeGreaterThan(5);
+    expect(scene.camera.eye[2]).toBeGreaterThan(5);
     for (const x of [-7.3, 7.3]) for (const z of [-9.3, 9.3]) {
-      const p = project([x * SCALE, 0, z * SCALE], scene.camera.eye, scene.camera.target, scene.camera.fov, aspect);
+      const p = project([x * SCALE, -z * SCALE, 0], scene.camera.eye, scene.camera.target, scene.camera.fov, aspect);
       expect(p.depth).toBeGreaterThan(0); expect(Math.abs(p.x)).toBeLessThan(0.95); expect(Math.abs(p.y)).toBeLessThan(0.95);
     }
     const paddle = scene.instances.find(i => i.id === "paddle-0")!;
@@ -76,10 +76,37 @@ it("bounds impact feedback, removes cleared gates and resets cosmetics on replay
   const hit = view.project(cleared), sparks = (scene: typeof hit) => scene.instances.filter(i => i.id.startsWith("impact-"));
   expect(sparks(hit)).toHaveLength(48);
   expect(hit.instances.some(i => /^(target|health|barrier)-/.test(i.id))).toBe(false);
+  expect(hit.instances.filter(i => i.id.startsWith("rubble-"))).toHaveLength(64);
   expect(view.project(cleared)).toEqual(hit);
   expect(sparks(view.project({ ...cleared, tick: 124 }))).toHaveLength(0);
   view.project(initial); expect(sparks(view.project(cleared))).toHaveLength(48);
   expect(sparks(view.project(initial))).toHaveLength(0);
   expect(sparks(view.project(cleared, 1, { reducedMotion: true }))).toHaveLength(0);
   expect(sparks(createPrismPresentation(stage, ["p1"], "standard").project(cleared))).toHaveLength(0);
+});
+
+it("shows a masonry fracture on damage, then falling rotating brick fragments on destruction", () => {
+  const stage = readPrismBoardChallenge("pbc-09"), rules = createPrismRules(stage, ["p1"], "standard");
+  const view = createPrismPresentation(stage, ["p1"], "standard"), initial = rules.initialState();
+  view.project(initial);
+  const index = stage.targets.findIndex(t => t.health === 2);
+  const damaged = structuredClone(initial);
+  damaged.tick = 1; damaged.health[index]!.remaining = 1; damaged.hits = 1; damaged.score = 25;
+  const damage = view.project(damaged);
+  expect(damage.instances.find(i => i.id === `target-${index}`)?.meshId).toBe(`damaged-${index}`);
+  const destroyed = structuredClone(damaged);
+  destroyed.tick = 2; destroyed.health[index]!.remaining = 0; destroyed.hits = 2; destroyed.score = 125;
+  const hit = view.project(destroyed);
+  const chunks = (scene: typeof hit) => scene.instances.filter(i => i.id.startsWith("rubble-"));
+  expect(chunks(hit)).toHaveLength(4);
+  expect(hit.instances.some(i => i.id === `target-${index}`)).toBe(false);
+  expect(view.project(destroyed)).toEqual(hit);
+  const fallen = view.project({ ...destroyed, tick: 32 });
+  expect(chunks(fallen)[0]!.position[1]).toBeLessThan(chunks(hit)[0]!.position[1]);
+  expect(chunks(fallen)[0]!.basis).not.toEqual(chunks(hit)[0]!.basis);
+  expect(parseGameSceneSnapshot(fallen)).toEqual(fallen);
+  expect(chunks(view.project({ ...destroyed, tick: 122 }))).toHaveLength(0);
+  expect(chunks(view.project(initial))).toHaveLength(0);
+  expect(chunks(view.project(destroyed, 1, { reducedMotion: true }))).toHaveLength(0);
+  expect(chunks(createPrismPresentation(stage, ["p1"], "standard").project(destroyed))).toHaveLength(0);
 });

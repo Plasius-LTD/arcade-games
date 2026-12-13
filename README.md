@@ -2,7 +2,9 @@
 
 Lazy catalogue and original spatial game content contracts for the Plasius arcade.
 
-The current private review uses the [readable board design](docs/design/prism-readable-board.md):
+The next development candidate follows [masonry demolition](docs/design/prism-masonry-demolition.md): an upright terracotta facade, mortar joints, damage fractures and bounded tumbling fragments. It preserves paddle/ball targeting and recovery, with reduced-motion and replay safeguards. This is presentation work in progress; structural building collapse, deeper demolition mechanics, finished game feel and production delivery are still pending.
+
+The rejected private review uses the [readable board design](docs/design/prism-readable-board.md):
 an elevated whole-board view, horizontal paddle, planar ball, solid original
 bricks, shadow/trail and bounded hit feedback. Thirty campaign formations, six
 lessons and bounded endless layouts replace the rejected depth-catching chamber.

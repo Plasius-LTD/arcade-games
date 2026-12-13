@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Start the owner-directed masonry demolition presentation: upright facade,
+  terracotta and mortar, persistent damage fractures and bounded falling,
+  rotating fragments. Preserve play-plane targeting and recovery; clear
+  effects on replay/reduced motion. Correct completion-pilot evidence wording.
+  This candidate is not yet a finished demolition game or production release.
+
 - Replace the private review's depth-catching chamber with a readable whole-board
   brick breaker: horizontal paddle, planar ball, solid original pieces, thirty
   formations, six lessons and bounded endless layouts. Align touch with the

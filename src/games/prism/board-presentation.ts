@@ -4,6 +4,8 @@ import { centre, halfSize, instance, cuboid, triangle, type Colour } from "./geo
 import { prismBoardCamera, PRISM_BOARD_SCENE_SCALE } from "./board-viewport.js";
 
 const palette: readonly Colour[] = [[0.02, 0.6, 0.68], [0.34, 0.05, 0.78], [0.85, 0.08, 0.1], [1, 0.46, 0.03], [0.03, 0.6, 0.2], [0.06, 0.2, 0.75]];
+const masonry: readonly Colour[] = [[0.66, 0.23, 0.12], [0.76, 0.32, 0.17], [0.53, 0.18, 0.10], [0.84, 0.45, 0.25], [0.64, 0.33, 0.20], [0.74, 0.39, 0.22]];
+const upright = ([x, y, z]: readonly number[]): PrismVector => [x!, -z!, y!];
 const white: Colour = [1, 0.99, 0.88], ink: Colour = [0.035, 0.055, 0.11];
 const tint = (colour: Colour, amount: number): Colour => colour.map(c => Math.min(1, c * amount)) as unknown as Colour;
 
@@ -38,25 +40,26 @@ function sphere(output: number[], radius: number, colour: Colour) {
   }
 }
 
-/** Readable board rendering; bounded transient sparks are cosmetic and never change rules or saves. */
+/** Upright masonry rendering; bounded fracture effects never change rules or saves. */
 export function createPrismBoardPresentation(stage: PrismStage, slots: readonly string[], profileId: PrismProfileId) {
   const rules = createPrismRules(stage, slots, profileId), profile = PRISM_PROFILES[profileId];
   const prepared: GameSceneMesh[] = [];
   const mesh = (id: string, author: (output: number[]) => void) => { const output: number[] = []; author(output); prepared.push({ id, vertices: new Float32Array(output) }); };
   mesh("board", output => {
-    cuboid(output, [0, -0.82, 0], [80, 0.12, 80], [0.002, 0.005, 0.012]);
-    cuboid(output, [0, -0.62, 0], [7.45, 0.12, 9.35], [0.025, 0.045, 0.085]);
-    cuboid(output, [0, -0.48, 0], [7, 0.025, 9], [0.012, 0.024, 0.055]);
+    // The structure sits against a dark recess, rather than a neon court/grid.
+    cuboid(output, [0, -0.82, 0], [80, 0.12, 80], [0.014, 0.027, 0.044]);
+    cuboid(output, [0, -0.62, -2.8], [7.45, 0.12, 6.55], [0.065, 0.08, 0.095]);
     for (const x of [-7.18, 7.18]) {
-      cuboid(output, [x, -0.15, 0], [0.18, 0.38, 9.1], [0.04, 0.08, 0.15]);
-      cuboid(output, [x, 0.24, 0], [0.06, 0.025, 9.1], [0.04, 0.5, 0.65]);
+      cuboid(output, [x, -0.15, 0], [0.18, 0.38, 9.1], [0.28, 0.25, 0.20]);
+      cuboid(output, [x, 0.24, 0], [0.22, 0.06, 9.1], [0.50, 0.45, 0.36]);
+      for (let z = -8; z < 9; z += 1.2) cuboid(output, [x, 0.31, z], [0.22, 0.012, 0.025], [0.20, 0.18, 0.15]);
     }
-    cuboid(output, [0, -0.15, 9.15], [7.36, 0.38, 0.16], [0.04, 0.08, 0.15]);
-    cuboid(output, [0, 0.24, 9.15], [7.3, 0.025, 0.06], [0.04, 0.5, 0.65]);
-    // Floor markings establish a board, with an open drain at the near edge.
-    for (const x of [-5.25, -3.5, -1.75, 0, 1.75, 3.5, 5.25]) cuboid(output, [x, -0.445, 0], [0.012, 0.006, 8.9], [0.025, 0.045, 0.08]);
-    for (const z of [-6, -3, 0, 3, 6]) cuboid(output, [0, -0.445, z], [6.9, 0.006, 0.012], [0.025, 0.045, 0.08]);
-    for (let x = -6; x <= 6; x += 1.5) cuboid(output, [x, -0.43, -8.6], [0.35, 0.008, 0.035], [0.63, 0.15, 0.24]);
+    cuboid(output, [0, -0.15, 9.15], [7.36, 0.38, 0.16], [0.29, 0.22, 0.17]);
+    // A shallow gable and masonry lintel give the silhouette architectural scale.
+    triangle(output, [-7.35, 0.15, 8.85], [0, 0.15, 9.5], [7.35, 0.15, 8.85], [0.37, 0.16, 0.10]);
+    cuboid(output, [0, 0.24, 8.85], [7.3, 0.08, 0.12], [0.57, 0.43, 0.28]);
+    cuboid(output, [0, -0.2, -9.15], [7.5, 0.3, 0.2], [0.42, 0.38, 0.30]);
+    for (let x = -6; x <= 6; x += 1.5) cuboid(output, [x, -0.43, -8.6], [0.35, 0.008, 0.035], [0.63, 0.29, 0.19]);
   });
   mesh("ball", output => sphere(output, PRISM_WORLD.ballRadius, white));
   mesh("ball-shadow", output => piece(output, 0.22, 0.006, 0.22, [0.01, 0.018, 0.035]));
@@ -69,15 +72,27 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     cuboid(output, [0, 0.19, 0], [profile.paddleX * 0.5, 0.012, 0.045], white);
     for (const side of [-1, 1]) cuboid(output, [side * profile.paddleX * 0.78, 0.19, 0], [0.035, 0.012, 0.12], ink);
   }));
-  stage.targets.forEach((target, i) => mesh(`target-${i}`, output => {
-    const half = halfSize(target.bounds), colour = palette[Number(target.id.split("-")[1]) % palette.length] ?? palette[i % palette.length]!;
-    piece(output, half[0], half[1], half[2], colour);
+  stage.targets.forEach((target, i) => {
+    const colour = masonry[i % masonry.length]!;
+    for (const damaged of [false, true]) mesh(`${damaged ? "damaged" : "target"}-${i}`, output => {
+    const half = halfSize(target.bounds);
+    // Recessed mortar and uneven face courses make each target a masonry block.
+    piece(output, half[0], half[1], half[2], tint([0.38, 0.34, 0.28], 0.90 + (i % 5) * 0.025));
+    cuboid(output, [0, half[1] * 0.25, 0], [half[0] * 0.93, half[1] * 0.82, half[2] * 0.85], colour);
+    for (let mark = 0; mark < 3; mark++) cuboid(output,
+      [(mark - 1) * half[0] * 0.5, half[1] * 1.075, ((i + mark) % 3 - 1) * half[2] * 0.3],
+      [0.06, 0.008, 0.018], tint(colour, 0.72));
+    if (damaged) for (let part = 0; part < 4; part++) cuboid(output,
+      [(part % 2 ? 0.08 : -0.04), half[1] * 1.09, (part - 1.5) * half[2] * 0.4],
+      [0.035, 0.012, half[2] * 0.24], ink);
     if (target.opens.length) {
       const y = half[1] + 0.025;
       triangle(output, [0, y, -0.20], [-0.2, y, 0], [0, y, 0.2], white);
       triangle(output, [0, y, -0.20], [0, y, 0.2], [0.2, y, 0], white);
     }
-  }));
+    });
+    mesh(`fragment-${i}`, output => piece(output, 0.22, 0.16, 0.14, colour));
+  });
   stage.barriers.forEach((barrier, i) => mesh(`barrier-${i}`, output => {
     const half = halfSize(barrier.bounds); piece(output, half[0], half[1], half[2], [0.24, 0.3, 0.4]);
     for (let x = -half[0] + 0.12; x < half[0] - 0.05; x += 0.3) cuboid(output, [x, half[1] + 0.018, 0], [0.055, 0.012, half[2] * 0.78], [1, 0.72, 0.25]);
@@ -91,13 +106,18 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     }
   }));
   let previous: { tick: number; health: number[] } | undefined;
+  let rubble: { tick: number; index: number; at: PrismVector }[] = [];
   let impacts: { tick: number; at: PrismVector }[] = [];
   function project(raw: unknown, aspectRatio = 16 / 9, options: { reducedMotion?: boolean } = {}): GameSceneSnapshot {
     const camera = prismBoardCamera(aspectRatio);
     const state = rules.parseState(raw);
-    if (!previous || state.tick < previous.tick || options.reducedMotion) impacts = [];
+    if (!previous || state.tick < previous.tick || options.reducedMotion) { impacts = []; rubble = []; }
     else if (state.tick > previous.tick) {
       state.health.forEach((h, i) => { if (h.remaining < previous!.health[i]!) impacts.push({ tick: state.tick, at: centre(stage.targets[i]!.bounds) }); });
+      state.health.forEach((h, i) => {
+        if (!h.remaining && previous!.health[i]) rubble.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) });
+      });
+      rubble = rubble.filter(hit => state.tick - hit.tick < 120).slice(-16);
       impacts = impacts.filter(hit => state.tick - hit.tick < 24).slice(-8);
     }
     previous = { tick: state.tick, health: state.health.map(h => h.remaining) };
@@ -115,7 +135,7 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     stage.targets.forEach((target, i) => {
       const remaining = state.health[i]!.remaining;
       if (!remaining) { target.opens.forEach(id => opened.add(id)); return; }
-      const position = centre(target.bounds); instances.push(instance(`target-${i}`, `target-${i}`, position));
+      const position = centre(target.bounds); instances.push(instance(`target-${i}`, `${remaining < target.health ? "damaged" : "target"}-${i}`, position));
       for (let bar = 0; bar < remaining; bar++) instances.push(instance(`health-${i}-${bar}`, "health-mark",
         [position[0] + (target.opens.length ? 0.42 : 0) + (bar - (remaining - 1) / 2) * 0.18,
           target.bounds.max[1] + 0.025, position[2]]));
@@ -129,10 +149,36 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
         instances.push(instance(`impact-${index}-${ray}`, "spark", [hit.at[0] + Math.cos(angle) * distance, 0.5 + (1 - age) * 0.15, hit.at[2] + Math.sin(angle) * distance]));
       }
     });
-    return { type: "gameScene", version: "1.0.0", tick: state.tick, time: state.tick * PRISM_WORLD.tickSeconds, camera,
-      instances: instances.map(item => ({ ...item, position: item.position.map(n => n * PRISM_BOARD_SCENE_SCALE) as PrismVector,
+    rubble.forEach(hit => {
+      const seconds = (state.tick - hit.tick) * PRISM_WORLD.tickSeconds;
+      for (let piece = 0; piece < 4; piece++) {
+        const direction = piece % 2 ? 1 : -1;
+        const fragment = instance(`rubble-${hit.index}-${piece}`, `fragment-${hit.index}`, [
+          hit.at[0] + direction * (0.2 + seconds * (0.6 + piece * 0.12)),
+          hit.at[1] + seconds * (0.8 + piece * 0.15),
+          hit.at[2] + seconds * (1.2 + piece * 0.2) - 4.9 * seconds * seconds,
+        ]);
+        instances.push(fragment);
+      }
+    });
+    return { type: "gameScene", version: "1.0.0", tick: state.tick, time: state.tick * PRISM_WORLD.tickSeconds,
+      camera: { ...camera, eye: upright(camera.eye), target: upright(camera.target) },
+      instances: instances.map(item => ({ ...item, position: upright(item.position).map(n => n * PRISM_BOARD_SCENE_SCALE) as PrismVector,
+        basis: item.id.startsWith("rubble-") ? (() => {
+          const hit = rubble.find(h => item.id.startsWith(`rubble-${h.index}-`))!;
+          const angle = (state.tick - hit.tick) * 0.07 * (Number(item.id.split("-").at(-1)) % 2 ? 1 : -1);
+          return { right: [Math.cos(angle), Math.sin(angle), 0] as PrismVector,
+            up: [-Math.sin(angle), Math.cos(angle), 0] as PrismVector, forward: [0, 0, 1] as PrismVector };
+        })() : item.basis,
         scale: PRISM_BOARD_SCENE_SCALE })) };
   }
-  return { readMeshes: () => prepared.map(({ id, vertices }) => ({ id, vertices: vertices.slice() })), project };
+  return { readMeshes: () => prepared.map(({ id, vertices }) => {
+    const transformed = vertices.slice();
+    for (let offset = 0; offset < transformed.length; offset += 12) {
+      transformed.set(upright([...vertices.subarray(offset, offset + 3)]), offset);
+      transformed.set(upright([...vertices.subarray(offset + 3, offset + 6)]), offset + 3);
+    }
+    return { id, vertices: transformed };
+  }), project };
 }
 
