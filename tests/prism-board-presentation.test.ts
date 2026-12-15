@@ -117,3 +117,20 @@ it("renders shallow wall faces instead of deep isolated blocks", () => {
   const depths = Array.from({ length: brick.vertices.length / 12 }, (_, i) => brick.vertices[i * 12 + 2]!);
   expect(Math.max(...depths) - Math.min(...depths)).toBeLessThan(0.24);
 });
+
+it("gives a struck surviving brick bounded recoil and mortar dust without shifting the ball or camera", () => {
+  const stage = readPrismBoardChallenge("pbc-09"), rules = createPrismRules(stage, ["p1"], "standard");
+  const view = createPrismPresentation(stage, ["p1"], "standard"), initial = rules.initialState();
+  const before = view.project(initial), index = stage.targets.findIndex(t => t.health === 2);
+  const hit = structuredClone(initial); hit.tick = 1; hit.health[index]!.remaining = 1; hit.hits = 1; hit.score = 25;
+  const impact = view.project(hit), response = view.project({ ...hit, tick: 5 });
+  expect(impact.instances.filter(i => i.id.startsWith("mortar-"))).toHaveLength(6);
+  expect(response.instances.find(i => i.id === `target-${index}`)!.position[2])
+    .toBeLessThan(before.instances.find(i => i.id === `target-${index}`)!.position[2]);
+  expect(response.camera).toEqual(before.camera);
+  expect(response.instances.find(i => i.id === "ball")).toEqual(before.instances.find(i => i.id === "ball"));
+  expect(view.project({ ...hit, tick: 30 }).instances.some(i => i.id.startsWith("mortar-"))).toBe(false);
+  const still = view.project(hit, 16 / 9, { reducedMotion: true });
+  expect(still.instances.some(i => i.id.startsWith("mortar-"))).toBe(false);
+  expect(still.instances.find(i => i.id === `target-${index}`)!.position).toEqual(before.instances.find(i => i.id === `target-${index}`)!.position);
+});

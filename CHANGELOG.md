@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Polish masonry strikes with short brick recoil and bounded mortar dust,
+  retaining stable ball/camera tracking and reduced-motion safeguards.
+  Clarify demolition prompts and the Next wall action.
+
 - Reshape demolition targets into closely joined, staggered wall courses with
   shallow faces. Match brick collision widths/heights, retain the clear return
   area, and isolate content 2.1.0 recovery from prior preview saves.

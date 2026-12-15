@@ -63,6 +63,7 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
   });
   mesh("ball", output => sphere(output, PRISM_WORLD.ballRadius, white));
   mesh("ball-shadow", output => piece(output, 0.22, 0.006, 0.22, [0.01, 0.018, 0.035]));
+  mesh("mortar", output => piece(output, 0.055, 0.035, 0.04, [0.65, 0.58, 0.44]));
   mesh("spark", output => piece(output, 0.06, 0.04, 0.06, [1, 0.8, 0.28]));
   for (let i = 0; i < 4; i++) mesh(`trail-${i}`, output => sphere(output, 0.10 - i * 0.016, tint([0.48, 0.84, 0.94], 1 - i * 0.18)));
   mesh("health-mark", output => cuboid(output, [0, 0, 0], [0.035, 0.012, 0.14], ink));
@@ -108,13 +109,13 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
   }));
   let previous: { tick: number; health: number[] } | undefined;
   let rubble: { tick: number; index: number; at: PrismVector }[] = [];
-  let impacts: { tick: number; at: PrismVector }[] = [];
+  let impacts: { tick: number; index: number; at: PrismVector }[] = [];
   function project(raw: unknown, aspectRatio = 16 / 9, options: { reducedMotion?: boolean } = {}): GameSceneSnapshot {
     const camera = prismBoardCamera(aspectRatio);
     const state = rules.parseState(raw);
     if (!previous || state.tick < previous.tick || options.reducedMotion) { impacts = []; rubble = []; }
     else if (state.tick > previous.tick) {
-      state.health.forEach((h, i) => { if (h.remaining < previous!.health[i]!) impacts.push({ tick: state.tick, at: centre(stage.targets[i]!.bounds) }); });
+      state.health.forEach((h, i) => { if (h.remaining < previous!.health[i]!) impacts.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) }); });
       state.health.forEach((h, i) => {
         if (!h.remaining && previous!.health[i]) rubble.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) });
       });
@@ -136,7 +137,10 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     stage.targets.forEach((target, i) => {
       const remaining = state.health[i]!.remaining;
       if (!remaining) { target.opens.forEach(id => opened.add(id)); return; }
-      const position = centre(target.bounds); instances.push(instance(`target-${i}`, `${remaining < target.health ? "damaged" : "target"}-${i}`, position));
+      const position = centre(target.bounds);
+      const strike = impacts.find(hit => hit.index === i);
+      if (strike) position[1] -= 0.10 * Math.sin(Math.PI * Math.min(1, (state.tick - strike.tick) / 12));
+      instances.push(instance(`target-${i}`, `${remaining < target.health ? "damaged" : "target"}-${i}`, position));
       for (let bar = 0; bar < remaining; bar++) instances.push(instance(`health-${i}-${bar}`, "health-mark",
         [position[0] + (target.opens.length ? 0.42 : 0) + (bar - (remaining - 1) / 2) * 0.18,
           0.125, position[2]]));
@@ -147,6 +151,7 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
       const age = (state.tick - hit.tick) / 24;
       for (let ray = 0; ray < 6; ray++) {
         const angle = ray * Math.PI / 3, distance = 0.3 + age * 0.9;
+        instances.push(instance(`mortar-${index}-${ray}`, "mortar", [hit.at[0] + Math.cos(angle) * distance * 0.6, 0.16 + age * 0.25, hit.at[2] + Math.sin(angle) * distance * 0.35 - age * age * 1.2]));
         instances.push(instance(`impact-${index}-${ray}`, "spark", [hit.at[0] + Math.cos(angle) * distance, 0.5 + (1 - age) * 0.15, hit.at[2] + Math.sin(angle) * distance]));
       }
     });

@@ -34,3 +34,14 @@ retain the collision slab depth that encloses the planar ball. Preserve holes af
 Check every campaign/tutorial/endless formation remains within the arena without
 overlap, and verify completion after the collision/content change. Identify the
 new content separately so older local recovery cannot silently change layouts.
+
+## Hit and clear polish
+
+Give a struck surviving brick a short bounded inward recoil, with a small mortar
+puff on each hit and falling fragments only on destruction. Effects use snapshot
+ticks, freeze on pause and reset on restore/replay; reduced motion suppresses
+recoil and puffs. Bound puffs to eight impacts and six grains per impact. Keep
+paddle/ball positions and camera stable. The clear action says Next wall, and
+ready guidance calls this masonry demolition. Retain existing brick/clear audio
+from the released audio player. This is the owner-authorised next review build;
+require package CI/CD, site CI/CD and live verification before the iPad handoff.
