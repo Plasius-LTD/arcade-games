@@ -44,7 +44,7 @@ function author(id: string, rows: readonly string[], mechanic: Mechanic = "plain
   const stage: PrismStage = { type: "prismStage", version: "1.0.0", id, layout: "board", targets: [], barriers: [], fields: [] };
   rows.forEach((row, r) => [...row].forEach((cell, c) => {
     if (cell === ".") return;
-    stage.targets.push({ id: `brick-${r}-${c}`, bounds: box((c - 3) * 1.75, 7.8 - (rows.length - 1 - r) * 1.05, 1.45, 0.65),
+    stage.targets.push({ id: `brick-${r}-${c}`, bounds: box((c - 3) * 1.75 + (r % 2 ? 0.4375 : -0.4375), 7.82 - (rows.length - 1 - r) * 1.05, 1.72, 1.02),
       health: cell === "2" ? 2 : 1, opens: cell === "r" ? ["relay-gate"] : [] });
   }));
   const barrier = (id: string, x: number, z: number, width: number, depth = 0.45) =>

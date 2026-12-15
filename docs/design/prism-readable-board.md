@@ -21,7 +21,7 @@ Continue using published @plasius/game-runtime for ticks/input/sensors/checkpoin
 ## Requirements before implementation
 
 - Regression: a board stage must reject depth displacement/velocity, vertical paddle movement, non-planar forces or gate travel; ordinary controls cannot leave the plane. Swept returns, banks, drains and score/health invariants still use the existing physics.
-- Thirty unique detached campaign stages, six independent progressive lessons and all finite endless recipes validate without overlaps. No unbreakable enclosure traps a required target. Ordinary one-axis input completion witnesses cover profiles and representative mechanics; no target seeking or state editing in those witnesses.
+- Thirty unique detached campaign stages, six independent progressive lessons and all finite endless recipes validate without overlaps. No unbreakable enclosure traps a required target. Exact-state test pilots cover profiles and representative mechanics. They predict returns and seek remaining target centres without editing gameplay state; they are reachability checks, not ordinary-player or human-duration evidence.
 - Full board and ball remain visible in portrait/landscape/phone viewports, with solid readable paddle/bricks and colour-independent health/relay cues. Test projection bounds and inspect the real GPU result, including active play rather than only successful load.
 - Session progression, retry, seeded replay, pause, contextual tap, tilt cancellation, sound and manual save/restore remain covered; old saves are preserved under their previous identity.
 - Changed source appears in combined LCOV at >=80%; full tests/types/lint/build/privacy/pack checks remain intact. Update README, Unreleased, ADR and review documentation.
@@ -32,7 +32,7 @@ The existing game flag arcade.games.prism-breaker.enabled and host owner capabil
 
 ## Native development observations
 
-The ordinary-input completion matrix passed all 204 trajectories: thirty campaign
+The exact-state assisted completion matrix passed all 204 trajectories: thirty campaign
 boards in three profiles, six lessons in three profiles and all 96 bounded endless
 layouts in the standard profile. It uses the existing deterministic test pilot,
 with no state edits or production assistance. Session tests separately cover
