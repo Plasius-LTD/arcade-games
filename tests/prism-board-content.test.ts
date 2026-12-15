@@ -58,3 +58,29 @@ describe("authored readable boards", () => {
     expect(result.final.health.every(h => h.remaining === 0)).toBe(true);
   }, 120_000);
 });
+
+it("builds a closely mortared wall with staggered courses and shallow matching collision bounds", () => {
+  const stage = readPrismBoardChallenge("pbc-01");
+  const first = stage.targets.find(t => t.id === "brick-0-0")!.bounds;
+  const beside = stage.targets.find(t => t.id === "brick-0-1")!.bounds;
+  const above = stage.targets.find(t => t.id === "brick-1-0")!.bounds;
+  expect(first.max[0] - first.min[0]).toBeCloseTo(1.72);
+  expect(first.max[2] - first.min[2]).toBeCloseTo(1.02);
+  // Collision slab encloses the planar ball; the mesh has shallow relief.
+  expect(first.min[1]).toBeLessThan(0); expect(first.max[1]).toBeGreaterThan(0);
+  expect(beside.min[0] - first.max[0]).toBeCloseTo(0.03);
+  expect(above.min[2] - first.max[2]).toBeCloseTo(0.03);
+  expect(above.min[0] - first.min[0]).toBeCloseTo(0.875);
+  const stages = [...listPrismBoardChallenges().map(readPrismBoardChallenge),
+    ...Array.from({ length: 6 }, (_, i) => readPrismBoardLesson(i).stage),
+    ...Array.from({ length: 24 }, (_, round) => Array.from({ length: 8 }, (_, choice) =>
+      readPrismBoardEndless({ type: "prismEndlessRecipe", version: "1.0.0", round, choice }).stage)).flat()];
+  for (const wall of stages) for (const target of wall.targets) {
+    expect(target.bounds.min[0]).toBeGreaterThan(-7);
+    expect(target.bounds.max[0]).toBeLessThan(7);
+    for (const other of wall.targets) if (target !== other) {
+      expect(target.bounds.max[0] <= other.bounds.min[0] || other.bounds.max[0] <= target.bounds.min[0]
+        || target.bounds.max[2] <= other.bounds.min[2] || other.bounds.max[2] <= target.bounds.min[2]).toBe(true);
+    }
+  }
+});

@@ -152,9 +152,9 @@ describe("hosted review context", () => {
     const first = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "a".repeat(64) } });
     const second = harness(false, false, true, { reviewDataset: { arcadeReview: "1", reviewScope: "b".repeat(64) } });
     await settle();
-    expect(first.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-review-v2", timeoutMs: 2000 }]);
-    expect(first.recovery.options[0]!.scope).toBe(`board-review-${"a".repeat(64)}`);
-    expect(second.recovery.options[0]!.scope).toBe(`board-review-${"b".repeat(64)}`);
+    expect(first.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-review-v2-1", timeoutMs: 2000 }]);
+    expect(first.recovery.options[0]!.scope).toBe(`board-review-v2-1-${"a".repeat(64)}`);
+    expect(second.recovery.options[0]!.scope).toBe(`board-review-v2-1-${"b".repeat(64)}`);
     first.events.get("pagehide")!(); second.events.get("pagehide")!();
   });
   it("stops controller initialization if a hosted page lacks its validated context", () => {
@@ -391,13 +391,13 @@ describe("gallery to immersive play", () => {
 describe("private local checkpoint recovery", () => {
   it("opens only the development slot, loads once and never writes on startup, play or a new session", async () => {
     const page = harness(); await settle();
-    expect(page.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-development-v2", timeoutMs: 2000 }]);
-    expect(page.recovery.options[0]).toMatchObject({ scope: "private-prism-board-v2", timeoutMs: 2000,
+    expect(page.recovery.databaseOptions).toEqual([{ databaseName: "plasius-prism-board-development-v2-1", timeoutMs: 2000 }]);
+    expect(page.recovery.options[0]).toMatchObject({ scope: "private-prism-board-v2-1", timeoutMs: 2000,
       identity: { gameId: "prism-breaker", rulesVersion: "1.0.0", contentVersion: "1.0.0" } });
     expect(page.recovery.loads).toBe(1); expect(page.elements.save!.disabled).toBe(false); expect(page.elements.restore!.disabled).toBe(true);
     page.elements.resume!.onclick(); page.elements.pause!.onclick(); page.elements.new!.onclick(); await settle();
     expect(page.recovery.stages).toEqual([]); expect(page.recovery.loads).toBe(1);
-    await expect(page.recovery.options[0]!.cloud.read({ scope: "private-prism-board-v2", gameId: "prism-breaker" }, new AbortController().signal)).rejects.toThrow();
+    await expect(page.recovery.options[0]!.cloud.read({ scope: "private-prism-board-v2-1", gameId: "prism-breaker" }, new AbortController().signal)).rejects.toThrow();
   });
 
   it("acknowledges only committed saves and retains that checkpoint across new sessions", async () => {
@@ -475,7 +475,7 @@ describe("private local checkpoint recovery", () => {
     expect(engine.enqueue({ type: "gameInput", version: "1.0.0", tick: 1, sequence: 1, playerId: "local", axes: { x: 0, y: 0, z: 0 }, buttons: 1 })).toBe("accepted");
     engine.advance(50); engine.pause();
     const checkpoint = engine.checkpoint(); engine.dispose();
-    const saved = createSaveSession({ scope: "private-prism-board-v2", identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local,
+    const saved = createSaveSession({ scope: "private-prism-board-v2-1", identity: { gameId: rules.gameId, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }, local,
       cloud: { async read() { throw new Error("offline"); }, async write() { throw new Error("offline"); } } });
     await saved.load(); expect(await saved.stage(checkpoint)).toEqual({ status: "stored" }); saved.dispose();
     const page = harness(false, false, true, { local }); await settle(); const previous = page.actualRuntime();
@@ -501,7 +501,7 @@ describe("private local checkpoint recovery", () => {
     first.events.get("pagehide")!(); second.events.get("pagehide")!();
   });
 
-  it.each([{ type: "gameRecoveryJournal", version: "9.0.0", scope: "private-prism-board-v2", gameId: "prism-breaker" }, { invalid: true }])(
+  it.each([{ type: "gameRecoveryJournal", version: "9.0.0", scope: "private-prism-board-v2-1", gameId: "prism-breaker" }, { invalid: true }])(
     "preserves future or corrupt recovery evidence through the real save contract", async value => {
       let writes = 0;
       const local: RecoveryStore = { async read() { return { revision: 1, value: structuredClone(value) }; }, async write() { writes++; return { status: "conflict" }; } };

@@ -110,3 +110,10 @@ it("shows a masonry fracture on damage, then falling rotating brick fragments on
   expect(chunks(view.project(destroyed, 1, { reducedMotion: true }))).toHaveLength(0);
   expect(chunks(createPrismPresentation(stage, ["p1"], "standard").project(destroyed))).toHaveLength(0);
 });
+
+it("renders shallow wall faces instead of deep isolated blocks", () => {
+  const view = createPrismPresentation(readPrismBoardChallenge("pbc-01"), ["p1"], "standard");
+  const brick = view.readMeshes().find(m => m.id === "target-0")!;
+  const depths = Array.from({ length: brick.vertices.length / 12 }, (_, i) => brick.vertices[i * 12 + 2]!);
+  expect(Math.max(...depths) - Math.min(...depths)).toBeLessThan(0.24);
+});

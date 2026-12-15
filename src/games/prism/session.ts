@@ -168,6 +168,6 @@ export function createPrismSessionRules(raw: PrismSessionOptions) {
     return { phase, boardId: core?.stageId ?? null, clears: state.index - first + (complete ? 1 : 0),
       score: priorScore + (core?.score ?? 0), attempt: state.attempt, bankHits: state.trace?.hits ?? 0 };
   }
-  return { gameId: "prism-breaker", rulesVersion: isBoard ? "2.0.0" : "1.0.0", contentVersion: isBoard ? "2.0.0" : "1.0.0", initialState, parseState, step, readBoard, inspect } satisfies
+  return { gameId: "prism-breaker", rulesVersion: isBoard ? "2.0.0" : "1.0.0", contentVersion: isBoard ? "2.1.0" : "1.0.0", initialState, parseState, step, readBoard, inspect } satisfies
     GameRules<PrismSessionState> & { readBoard: typeof readBoard; inspect: typeof inspect };
 }

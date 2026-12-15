@@ -23,3 +23,14 @@ ten-hour depth or production availability. Those need actual mechanics/content,
 game-feel review and approved delivery. Do not pad duration with repeated layouts.
 The prior completion pilot predicts exact returns and seeks target centres; its
 results establish reachability only, not human playability or duration.
+
+## Wall silhouette correction
+
+The owner explicitly rejects the separated chunky target shapes. Join courses
+with narrow mortar joints: 1.72-wide bricks on a 1.75 pitch, 1.02-high courses
+on a 1.05 pitch. Alternate a half-brick horizontal offset between courses.
+Use shallow 0.20 visible relief. Match course widths/heights to collisions;
+retain the collision slab depth that encloses the planar ball. Preserve holes after removal and the existing fracture/debris cues.
+Check every campaign/tutorial/endless formation remains within the arena without
+overlap, and verify completion after the collision/content change. Identify the
+new content separately so older local recovery cannot silently change layouts.

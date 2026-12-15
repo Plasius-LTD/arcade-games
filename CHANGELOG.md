@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Reshape demolition targets into closely joined, staggered wall courses with
+  shallow faces. Match brick collision widths/heights, retain the clear return
+  area, and isolate content 2.1.0 recovery from prior preview saves.
+
 - Start the owner-directed masonry demolition presentation: upright facade,
   terracotta and mortar, persistent damage fractures and bounded falling,
   rotating fragments. Preserve play-plane targeting and recovery; clear

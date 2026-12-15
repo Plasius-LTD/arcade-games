@@ -76,9 +76,10 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     const colour = masonry[i % masonry.length]!;
     for (const damaged of [false, true]) mesh(`${damaged ? "damaged" : "target"}-${i}`, output => {
     const half = halfSize(target.bounds);
+    half[1] = 0.10; // Shallow visible relief; collision slab still encloses the ball plane.
     // Recessed mortar and uneven face courses make each target a masonry block.
     piece(output, half[0], half[1], half[2], tint([0.38, 0.34, 0.28], 0.90 + (i % 5) * 0.025));
-    cuboid(output, [0, half[1] * 0.25, 0], [half[0] * 0.93, half[1] * 0.82, half[2] * 0.85], colour);
+    cuboid(output, [0, half[1] * 0.25, 0], [half[0] * 0.985, half[1] * 0.82, half[2] * 0.975], colour);
     for (let mark = 0; mark < 3; mark++) cuboid(output,
       [(mark - 1) * half[0] * 0.5, half[1] * 1.075, ((i + mark) % 3 - 1) * half[2] * 0.3],
       [0.06, 0.008, 0.018], tint(colour, 0.72));
@@ -138,7 +139,7 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
       const position = centre(target.bounds); instances.push(instance(`target-${i}`, `${remaining < target.health ? "damaged" : "target"}-${i}`, position));
       for (let bar = 0; bar < remaining; bar++) instances.push(instance(`health-${i}-${bar}`, "health-mark",
         [position[0] + (target.opens.length ? 0.42 : 0) + (bar - (remaining - 1) / 2) * 0.18,
-          target.bounds.max[1] + 0.025, position[2]]));
+          0.125, position[2]]));
     });
     stage.barriers.forEach((barrier, i) => { if (!opened.has(barrier.id)) instances.push(instance(`barrier-${i}`, `barrier-${i}`, centre(prismBarrierAt(barrier, state.tick)))); });
     stage.fields.forEach((field, i) => instances.push(instance(`field-${i}`, `field-${i}`, [centre(field.bounds)[0], 0, centre(field.bounds)[2]])));

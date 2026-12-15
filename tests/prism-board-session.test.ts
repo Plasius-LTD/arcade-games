@@ -6,7 +6,7 @@ import { completePrismChallenge } from "./helpers/prism-completion.js";
 
 it.each(["campaign", "tutorial", "endless"] as const)("runs the new %s board through the released runtime with isolated version identity", mode => {
   const rules = createPrismSessionRules({ mode, profile: "standard", slots: ["p1"], layout: "board" });
-  expect(rules.rulesVersion).toBe("2.0.0"); expect(rules.contentVersion).toBe("2.0.0");
+  expect(rules.rulesVersion).toBe("2.0.0"); expect(rules.contentVersion).toBe("2.1.0");
   const runtime = createGameRuntime(rules, { seed: 17, players: ["p1"] });
   for (let tick = 1; tick <= 100; tick++) {
     const input: GameInput = { type: "gameInput", version: "1.0.0", playerId: "p1", sequence: tick, tick,
@@ -18,6 +18,7 @@ it.each(["campaign", "tutorial", "endless"] as const)("runs the new %s board thr
   expect(rules.readBoard(snapshot.state)!.stage.layout).toBe("board");
   expect(snapshot.state.core!.paddles[0]!.y).toBe(0); expect(snapshot.state.core!.ball.position[1]).toBe(0);
   const saved = runtime.checkpoint(), restored = createGameRuntime(rules, { seed: 99, players: ["p1"] });
+  expect(() => restored.restore({ ...saved, contentVersion: "2.0.0" })).toThrow();
   restored.restore(saved); expect(restored.snapshot().state).toEqual(snapshot.state);
   const legacy = createGameRuntime(createPrismSessionRules({ mode, profile: "standard", slots: ["p1"] }), { seed: 17, players: ["p1"] });
   expect(() => legacy.restore(saved)).toThrow();
