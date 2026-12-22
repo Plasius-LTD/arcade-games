@@ -9,8 +9,8 @@ export function prismBoardCamera(aspect: number) {
   const fov = 36, lean = 0.342, elevation = Math.sqrt(1 - lean * lean), tangent = Math.tan(fov * Math.PI / 360);
   let distance = 0;
   for (const x of [-7.6, 7.6]) for (const z of [-9.6, 9.6]) {
-    distance = Math.max(distance, Math.abs(x) / (tangent * aspect * 0.88) + lean * z,
-      Math.abs(z * elevation) / (tangent * 0.88) + lean * z);
+    distance = Math.max(distance, Math.abs(x) / (tangent * aspect * 0.80) + lean * z,
+      Math.abs(z * elevation) / (tangent * 0.80) + lean * z);
   }
   return { eye: [0, distance * elevation * PRISM_BOARD_SCENE_SCALE, distance * lean * PRISM_BOARD_SCENE_SCALE] as PrismVector,
     target: [0, 0, 0] as PrismVector, fov };

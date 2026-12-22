@@ -56,3 +56,32 @@ describe("readable board gameplay", () => {
     expect(result.state.ball.velocity[2]).toBeGreaterThan(0);
   });
 });
+
+describe("masonry openings", () => {
+  it.each(["window", "door-open", "door-shut"] as const)("resolves a %s without losing deterministic progress", kind => {
+    const stage = board();
+    const target = { ...stage.targets[0]!, kind, health: kind === "door-shut" ? 2 : 1 };
+    stage.targets = [target, { id: "rear", bounds: { min: [-1, -0.45, 6.8], max: [1, 0.45, 7.4] }, health: 1, opens: [] }];
+    const rules = createPrismRules(stage, ["p1"], "standard");
+    const before = rules.initialState();
+    before.tick = 1; before.phase = "playing";
+    before.ball = { position: [0, 0, 4.75], velocity: [0, 0, 9] };
+    const contact = rules.step(before, []);
+    expect(rules.step(before, [])).toEqual(contact);
+    if (kind === "door-shut") {
+      expect(contact.health[0]!.remaining).toBe(1);
+      expect(contact.ball.velocity[2]).toBe(-9);
+      const second = rules.step({ ...contact, ball: before.ball }, []);
+      expect(second.health[0]!.remaining).toBe(0);
+      expect(second.ball.velocity[2]).toBe(-9);
+    } else {
+      expect(contact.health[0]!.remaining).toBe(0);
+      expect(contact.ball.velocity).toEqual([0, 0, 9]);
+      expect(contact.ball.position[2]).toBeCloseTo(4.90, 9);
+      let through = rules.parseState(JSON.parse(JSON.stringify(contact)));
+      for (let tick = 0; tick < 20 && through.phase === "playing"; tick++) through = rules.step(through, []);
+      expect(through.phase).toBe("stage-complete");
+      expect(through.health[1]!.remaining).toBe(0);
+    }
+  });
+});

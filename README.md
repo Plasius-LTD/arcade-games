@@ -2,6 +2,11 @@
 
 Lazy catalogue and original spatial game content contracts for the Plasius arcade.
 
+The window and doorway candidate adds more space around the wall. Glass passes
+the ball, an unlatched door swings open into a rear shot, and a latched door
+breaks on its second strike. Rules 2.1.0 and content 2.2.0 preserve earlier saves
+in separate recovery storage.
+
 The next development candidate follows [masonry demolition](docs/design/prism-masonry-demolition.md): an upright terracotta wall with close mortar joints, staggered courses, shallow brick faces, damage fractures, short hit recoil, mortar dust and bounded tumbling fragments. It preserves paddle/ball targeting and recovery, with reduced-motion and replay safeguards. Wall content 2.1.0 has separate recovery storage to preserve earlier previews. This is work in progress; structural building collapse, deeper demolition mechanics, finished game feel and production delivery are still pending.
 
 The rejected private review uses the [readable board design](docs/design/prism-readable-board.md):

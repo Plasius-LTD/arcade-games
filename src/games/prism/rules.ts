@@ -4,7 +4,7 @@ import { distinct, exact, integer, parseRecord, slug } from "../../validation.js
 
 export type PrismVector = [number, number, number];
 export interface PrismBox { min: PrismVector; max: PrismVector }
-export interface PrismTarget { id: string; bounds: PrismBox; health: number; opens: string[] }
+export interface PrismTarget { id: string; bounds: PrismBox; health: number; opens: string[]; kind?: "window" | "door-open" | "door-shut" }
 export interface PrismMotion { axis: 0 | 1; travel: number; periodTicks: number; phaseTicks: number }
 export interface PrismBarrier { id: string; bounds: PrismBox; motion: PrismMotion | null }
 /** Authoring geometry, not evidence of solvability or launch qualification. */
@@ -59,7 +59,7 @@ const vector = (min: number, max: number) => field.array(number(min, max)).min(3
 const bounds = () => field.object({ min: vector(-14, 14), max: vector(-14, 14) });
 const stageSchema = createSchema({
   id: slug(), layout: field.string().enum(["board"]).optional(),
-  targets: field.array(field.object({ id: slug(), bounds: bounds(), health: integer(1, 2), opens: field.array(slug()).max(12) })).min(1).max(96),
+  targets: field.array(field.object({ id: slug(), bounds: bounds(), health: integer(1, 2), kind: field.string().enum(["window", "door-open", "door-shut"]).optional(), opens: field.array(slug()).max(12) })).min(1).max(96),
   barriers: field.array(field.object({ id: slug(), bounds: bounds(), motion: field.object({ axis: integer(0, 1), travel: number(0.1, 8),
     periodTicks: integer(120, 7200), phaseTicks: integer(0, 7199) }).optional() })).max(12),
   fields: field.array(field.object({ id: slug(), bounds: bounds(), force: vector(-6, 6) })).max(4),
@@ -95,6 +95,9 @@ export function parsePrismStage(raw: unknown): PrismStage {
   if (stage.layout === "board" && (objects.some(o => o.bounds.min[1] > -PRISM_BOARD_WORLD.ballRadius || o.bounds.max[1] < PRISM_BOARD_WORLD.ballRadius)
     || stage.fields.some(f => f.force[1] !== 0) || stage.barriers.some(b => b.motion?.axis === 1))) {
     throw new TypeError("invalid-prism-board-plane");
+  }
+  if (stage.targets.some(t => t.kind && (stage.layout !== "board" || t.health !== (t.kind === "door-shut" ? 2 : 1)))) {
+    throw new TypeError("invalid-prism-opening");
   }
   stage.barriers.forEach(b => { b.motion ??= null; });
   const solids = [...stage.targets.map(t => t.bounds), ...stage.barriers.map(b => {
@@ -271,7 +274,9 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
         events?.push({ kind: "drain", lives: state.lives });
         break;
       }
-      state.ball.position = add(state.ball.position, hit.normal, hit.penetration + SEPARATION);
+      const kind = surface.kind === "target" ? stage.targets[surface.index]!.kind : undefined;
+      const passThrough = kind === "window" || kind === "door-open";
+      if (!passThrough) state.ball.position = add(state.ball.position, hit.normal, hit.penetration + SEPARATION);
       if (surface.kind === "target" && !damaged.has(surface.index)) {
         const health = state.health[surface.index]!;
         health.remaining--; state.hits++; state.combo++; state.score += health.remaining === 0 ? 100 : 25;
@@ -282,6 +287,8 @@ export function createPrismRules(rawStage: unknown, rawSlots: readonly string[],
           state.phase = "stage-complete"; state.ball.velocity = [0, 0, 0]; events?.push({ kind: "complete" }); break;
         }
       }
+      // Resolved glass and open doors disappear from collision queries immediately.
+      if (passThrough) continue;
       const relative = add(state.ball.velocity, surface.velocity, -1);
       if (surface.kind === "paddle" && relative[2] < 0 && hit.normal[2] > 0.5) {
         const before = previous[surface.index]!, after = state.paddles[surface.index]!;

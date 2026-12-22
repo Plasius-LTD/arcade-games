@@ -5,12 +5,12 @@ type Mechanic = "plain" | "left-bank" | "right-bank" | "split" | "relay" | "gate
 type Formation = readonly [title: string, rows: readonly string[], mechanic?: Mechanic];
 const formations: readonly Formation[] = [
   ["First light", ["xxxxxxx", "xxxxxxx", "xxxxxxx", "xxxxxxx"]],
-  ["Open lanes", ["xx...xx", "xx.x.xx", "xx.x.xx", "xxxxxxx"]],
+  ["Glass courtyard", ["xx.d.xx", "xw...wx", "xx...xx", "xx.a.xx"]],
   ["Diamond cut", ["...x...", "..xxx..", ".xxxxx.", "xxxxxxx", ".xxxxx.", "..xxx.."]],
   ["Twin towers", ["xxx.xxx", "xxx.xxx", "xxx.xxx", ".xx.xx.", ".xx.xx."]],
   ["Step up", ["xxxxxxx", ".xxxxxx", "..xxxxx", "...xxxx", "....xxx", ".....xx"]],
   ["Centre split", ["xxx.xxx", "xxx.xxx", "xx...xx", "xx...xx", "xxx.xxx"]],
-  ["Side doors", [".xxxxx.", ".xxxxx.", "xx...xx", "xx...xx", ".xxxxx."]],
+  ["Locked gatehouse", [".xxDxx.", "xx...xx", "xw...wx", ".xx.xx.", ".xxxxx."]],
   ["Crescent", ["..xxxxx", ".xx..xx", "xx...xx", "xx..xxx", ".xxxxx."]],
   ["Armour line", ["xxxxxxx", "xxxxxxx", "2222222", ".xxxxx."]],
   ["Checker plate", ["x2x2x2x", "2x2x2x2", "x.x.x.x", ".x.x.x.", "xxxxxxx"]],
@@ -44,8 +44,13 @@ function author(id: string, rows: readonly string[], mechanic: Mechanic = "plain
   const stage: PrismStage = { type: "prismStage", version: "1.0.0", id, layout: "board", targets: [], barriers: [], fields: [] };
   rows.forEach((row, r) => [...row].forEach((cell, c) => {
     if (cell === ".") return;
-    stage.targets.push({ id: `brick-${r}-${c}`, bounds: box((c - 3) * 1.75 + (r % 2 ? 0.4375 : -0.4375), 7.82 - (rows.length - 1 - r) * 1.05, 1.72, 1.02),
-      health: cell === "2" ? 2 : 1, opens: cell === "r" ? ["relay-gate"] : [] });
+    const kind = cell === "w" ? "window" : cell === "d" ? "door-open" : cell === "D" ? "door-shut" : undefined;
+    const door = kind === "door-open" || kind === "door-shut";
+    const x = (c - 3) * 1.75 + (cell !== "a" && r % 2 ? 0.4375 : -0.4375);
+    const z = 7.82 - (rows.length - 1 - r) * 1.05;
+    stage.targets.push({ id: `brick-${r}-${c}`, bounds: box(x, z + (door ? 0.525 : 0), 1.72, door ? 2.07 : 1.02),
+      health: cell === "2" || kind === "door-shut" ? 2 : 1, opens: cell === "r" ? ["relay-gate"] : [],
+      ...(kind ? { kind } : {}) });
   }));
   const barrier = (id: string, x: number, z: number, width: number, depth = 0.45) =>
     stage.barriers.push({ id, bounds: box(x, z, width, depth), motion: null });

@@ -134,3 +134,32 @@ it("gives a struck surviving brick bounded recoil and mortar dust without shifti
   expect(still.instances.some(i => i.id.startsWith("mortar-"))).toBe(false);
   expect(still.instances.find(i => i.id === `target-${index}`)!.position).toEqual(before.instances.find(i => i.id === `target-${index}`)!.position);
 });
+
+it("keeps an open door intact and shows a recessed chamber after the hit", () => {
+  const stage = readPrismBoardChallenge("pbc-02");
+  const rules = createPrismRules(stage, ["p1"], "standard");
+  const view = createPrismPresentation(stage, ["p1"], "standard");
+  const door = stage.targets.findIndex(t => t.kind === "door-open");
+  const glass = stage.targets.findIndex(t => t.kind === "window");
+  const state = rules.initialState();
+  const before = view.project(state);
+  expect(before.instances.some(i => i.id === `open-leaf-${door}`)).toBe(false);
+  state.tick = 2; state.hits = 2; state.score = 200;
+  state.health[door]!.remaining = 0; state.health[glass]!.remaining = 0;
+  const after = view.project(state);
+  expect(after.instances.some(i => i.id === `target-${door}`)).toBe(false);
+  expect(after.instances.some(i => i.id === `open-leaf-${door}`)).toBe(true);
+  expect(after.instances.some(i => i.id === `rear-chamber-${door}`)).toBe(true);
+  expect(after.instances.some(i => i.id.startsWith(`rubble-${door}-`))).toBe(false);
+  expect(after.instances.filter(i => i.id.startsWith(`rubble-${glass}-`))).toHaveLength(4);
+  const leaf = (scene: typeof after) => scene.instances.find(i => i.id === `open-leaf-${door}`)!;
+  const open = view.project({ ...state, tick: 16 });
+  expect(leaf(after).basis.right[2]).toBeLessThan(leaf(open).basis.right[2]);
+  expect(after.instances.filter(i => i.id.startsWith("mortar-"))).toHaveLength(6); // Only the glass hit.
+  expect(parseGameSceneSnapshot(open)).toEqual(open);
+  const restored = createPrismPresentation(stage, ["p1"], "standard").project(state, 1, { reducedMotion: true });
+  expect(leaf(restored)).toEqual(leaf(open));
+  expect(restored.instances.some(i => i.id.startsWith("rubble-"))).toBe(false);
+  const meshes = view.readMeshes();
+  for (const item of after.instances) expect(meshes.some(mesh => mesh.id === item.meshId)).toBe(true);
+});
