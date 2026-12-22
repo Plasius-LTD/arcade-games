@@ -74,26 +74,49 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     for (const side of [-1, 1]) cuboid(output, [side * profile.paddleX * 0.78, 0.19, 0], [0.035, 0.012, 0.12], ink);
   }));
   stage.targets.forEach((target, i) => {
-    const colour = masonry[i % masonry.length]!;
+    const glazed = target.kind === "window", door = target.kind === "door-open" || target.kind === "door-shut";
+    const colour: Colour = glazed ? [0.28, 0.8, 0.92] : door ? [0.38, 0.16, 0.06] : masonry[i % masonry.length]!;
     for (const damaged of [false, true]) mesh(`${damaged ? "damaged" : "target"}-${i}`, output => {
-    const half = halfSize(target.bounds);
-    half[1] = 0.10; // Shallow visible relief; collision slab still encloses the ball plane.
-    // Recessed mortar and uneven face courses make each target a masonry block.
-    piece(output, half[0], half[1], half[2], tint([0.38, 0.34, 0.28], 0.90 + (i % 5) * 0.025));
-    cuboid(output, [0, half[1] * 0.25, 0], [half[0] * 0.985, half[1] * 0.82, half[2] * 0.975], colour);
-    for (let mark = 0; mark < 3; mark++) cuboid(output,
-      [(mark - 1) * half[0] * 0.5, half[1] * 1.075, ((i + mark) % 3 - 1) * half[2] * 0.3],
-      [0.06, 0.008, 0.018], tint(colour, 0.72));
-    if (damaged) for (let part = 0; part < 4; part++) cuboid(output,
-      [(part % 2 ? 0.08 : -0.04), half[1] * 1.09, (part - 1.5) * half[2] * 0.4],
-      [0.035, 0.012, half[2] * 0.24], ink);
-    if (target.opens.length) {
-      const y = half[1] + 0.025;
-      triangle(output, [0, y, -0.20], [-0.2, y, 0], [0, y, 0.2], white);
-      triangle(output, [0, y, -0.20], [0, y, 0.2], [0.2, y, 0], white);
-    }
+      const half = halfSize(target.bounds);
+      half[1] = 0.10; // Shallow visible relief; collision slab still encloses the ball plane.
+      // Recessed mortar and uneven face courses make each target a masonry block.
+      piece(output, half[0], half[1], half[2], tint([0.38, 0.34, 0.28], 0.90 + (i % 5) * 0.025));
+      cuboid(output, [0, half[1] * 0.25, 0], [half[0] * 0.985, half[1] * 0.82, half[2] * 0.975], colour);
+      for (let mark = 0; mark < 3; mark++) cuboid(output,
+        [(mark - 1) * half[0] * 0.5, half[1] * 1.075, ((i + mark) % 3 - 1) * half[2] * 0.3],
+        [0.06, 0.008, 0.018], tint(colour, 0.72));
+      if (damaged) for (let part = 0; part < 4; part++) cuboid(output,
+        [(part % 2 ? 0.08 : -0.04), half[1] * 1.09, (part - 1.5) * half[2] * 0.4],
+        [0.035, 0.012, half[2] * 0.24], ink);
+      if (glazed) {
+        cuboid(output, [0, 0.12, 0], [0.035, 0.016, half[2] * 0.95], ink);
+        cuboid(output, [0, 0.12, 0], [half[0] * 0.97, 0.016, 0.035], ink);
+      }
+      if (door) {
+        for (const x of [-0.48, -0.16, 0.16, 0.48]) cuboid(output, [x, 0.12, 0], [0.012, 0.012, half[2] * 0.92], tint(colour, 0.55));
+        cuboid(output, [0.48, 0.15, -0.10], [0.08, 0.03, 0.055], [0.82, 0.54, 0.16]);
+      }
+      if (target.opens.length) {
+        const y = half[1] + 0.025;
+        triangle(output, [0, y, -0.20], [-0.2, y, 0], [0, y, 0.2], white);
+        triangle(output, [0, y, -0.20], [0, y, 0.2], [0.2, y, 0], white);
+      }
     });
-    mesh(`fragment-${i}`, output => piece(output, 0.22, 0.16, 0.14, colour));
+    mesh(`fragment-${i}`, output => piece(output, 0.22, glazed ? 0.025 : 0.16, 0.14, colour));
+    if (target.kind === "door-open") {
+      mesh(`rear-chamber-${i}`, output => {
+        const front = target.bounds.min[2], back = PRISM_WORLD.maximum[2] - 0.28;
+        const middle = (front + back) / 2 - centre(target.bounds)[2];
+        cuboid(output, [0, -0.56, middle], [0.95, 0.02, (back - front) / 2], [0.055, 0.13, 0.16]);
+      });
+      mesh(`open-leaf-${i}`, output => {
+        const half = halfSize(target.bounds);
+        cuboid(output, [half[0], 0, 0], [half[0], 0.065, half[2]], colour);
+        for (const fraction of [0.25, 0.75, 1.25, 1.75]) cuboid(output,
+          [half[0] * fraction, 0.07, 0], [0.012, 0.012, half[2] * 0.92], tint(colour, 0.55));
+        cuboid(output, [half[0] * 1.56, 0.095, -0.1], [0.08, 0.03, 0.055], [0.82, 0.54, 0.16]);
+      });
+    }
   });
   stage.barriers.forEach((barrier, i) => mesh(`barrier-${i}`, output => {
     const half = halfSize(barrier.bounds); piece(output, half[0], half[1], half[2], [0.24, 0.3, 0.4]);
@@ -117,7 +140,7 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     else if (state.tick > previous.tick) {
       state.health.forEach((h, i) => { if (h.remaining < previous!.health[i]!) impacts.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) }); });
       state.health.forEach((h, i) => {
-        if (!h.remaining && previous!.health[i]) rubble.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) });
+        if (!h.remaining && previous!.health[i] && stage.targets[i]!.kind !== "door-open") rubble.push({ tick: state.tick, index: i, at: centre(stage.targets[i]!.bounds) });
       });
       rubble = rubble.filter(hit => state.tick - hit.tick < 120).slice(-16);
       impacts = impacts.filter(hit => state.tick - hit.tick < 24).slice(-8);
@@ -136,18 +159,32 @@ export function createPrismBoardPresentation(stage: PrismStage, slots: readonly 
     const opened = new Set<string>();
     stage.targets.forEach((target, i) => {
       const remaining = state.health[i]!.remaining;
-      if (!remaining) { target.opens.forEach(id => opened.add(id)); return; }
+      if (!remaining) {
+        target.opens.forEach(id => opened.add(id));
+        if (target.kind === "door-open") {
+          const position = centre(target.bounds);
+          const strike = impacts.find(hit => hit.index === i);
+          const progress = strike ? Math.min(1, (state.tick - strike.tick + 2) / 14) : 1;
+          const angle = (1 - (1 - progress) ** 2) * Math.PI / 2;
+          const c = Math.cos(angle), s = Math.sin(angle);
+          const leaf = instance(`open-leaf-${i}`, `open-leaf-${i}`, [target.bounds.min[0], 0.04, position[2]]);
+          instances.push(instance(`rear-chamber-${i}`, `rear-chamber-${i}`, position),
+            { ...leaf, basis: { right: [c, 0, s], up: [0, 1, 0], forward: [-s, 0, c] } });
+        }
+        return;
+      }
       const position = centre(target.bounds);
       const strike = impacts.find(hit => hit.index === i);
       if (strike) position[1] -= 0.10 * Math.sin(Math.PI * Math.min(1, (state.tick - strike.tick) / 12));
       instances.push(instance(`target-${i}`, `${remaining < target.health ? "damaged" : "target"}-${i}`, position));
-      for (let bar = 0; bar < remaining; bar++) instances.push(instance(`health-${i}-${bar}`, "health-mark",
+      for (let bar = 0; bar < (target.kind === "window" ? 0 : remaining); bar++) instances.push(instance(`health-${i}-${bar}`, "health-mark",
         [position[0] + (target.opens.length ? 0.42 : 0) + (bar - (remaining - 1) / 2) * 0.18,
           0.125, position[2]]));
     });
     stage.barriers.forEach((barrier, i) => { if (!opened.has(barrier.id)) instances.push(instance(`barrier-${i}`, `barrier-${i}`, centre(prismBarrierAt(barrier, state.tick)))); });
     stage.fields.forEach((field, i) => instances.push(instance(`field-${i}`, `field-${i}`, [centre(field.bounds)[0], 0, centre(field.bounds)[2]])));
     impacts.forEach((hit, index) => {
+      if (stage.targets[hit.index]!.kind === "door-open") return;
       const age = (state.tick - hit.tick) / 24;
       for (let ray = 0; ray < 6; ray++) {
         const angle = ray * Math.PI / 3, distance = 0.3 + age * 0.9;

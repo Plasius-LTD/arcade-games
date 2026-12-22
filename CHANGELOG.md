@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Give the wall more screen margin and add shattering pass-through glass,
+  intact opening doorways and breakable latched doors. Preserve earlier saves
+  separately from rules 2.1.0 and content 2.2.0.
+
 - Polish masonry strikes with short brick recoil and bounded mortar dust,
   retaining stable ball/camera tracking and reduced-motion safeguards.
   Clarify demolition prompts and the Next wall action.

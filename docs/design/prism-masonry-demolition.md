@@ -45,3 +45,17 @@ paddle/ball positions and camera stable. The clear action says Next wall, and
 ready guidance calls this masonry demolition. Retain existing brick/clear audio
 from the released audio player. This is the owner-authorised next review build;
 require package CI/CD, site CI/CD and live verification before the iPad handoff.
+
+## Windows and doors
+
+Give the masonry frame more screen margin without changing the paddle's collision
+range. Match touch to the smaller projection. Teach material behaviour in the
+campaign: glass clears on contact without imparting a bounce, unlatched doors
+swing aside intact, and latched doors bounce and break after two strikes.
+Latch behaviour is authored for a wall, so retries and restored play agree.
+An unlocked doorway gives the ball a straight path to a recessed rear target.
+Use framed panes and tall timber doorways, with an intact leaf left at the jamb
+after opening. Glass uses its own fragment colour; opened doors create no debris.
+Keep other wall layouts, checkpoints from older versions and reduced motion intact.
+Test pass-through velocity, a subsequent hit behind the doorway, closed-door bounce,
+replay, saved state, rendering and existing campaign reachability.
